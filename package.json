@@ -1,7 +1,7 @@
 {
-  "name": "ebbinghaus-memory-card",
+  "name": "ebb-memo-card",
   "version": "0.1.0",
-  "description": "艾宾浩斯记忆卡片",
+  "description": "ebbinghaus memory card - 艾宾浩斯记忆卡片",
   "private": true,
   "scripts": {
     "dev": "next dev",
