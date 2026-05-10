@@ -1,0 +1,98 @@
+'use client';
+
+import { useState } from 'react';
+
+interface CardFormProps {
+  onSubmit: (front: string, back: string) => void;
+  onCancel?: () => void;
+  isLoading?: boolean;
+}
+
+export default function CardForm({ onSubmit, onCancel, isLoading = false }: CardFormProps) {
+  const [front, setFront] = useState('');
+  const [back, setBack] = useState('');
+  const [errors, setErrors] = useState<{ front?: string; back?: string }>({});
+
+  const validate = (): boolean => {
+    const newErrors: { front?: string; back?: string } = {};
+
+    if (!front.trim()) {
+      newErrors.front = '正面内容不能为空';
+    } else if (front.length > 1000) {
+      newErrors.front = '正面内容不能超过1000个字符';
+    }
+
+    if (!back.trim()) {
+      newErrors.back = '背面内容不能为空';
+    } else if (back.length > 2000) {
+      newErrors.back = '背面内容不能超过2000个字符';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (validate()) {
+      onSubmit(front.trim(), back.trim());
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div>
+        <label htmlFor="front" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+          正面（问题 / 提示）
+        </label>
+        <textarea
+          id="front"
+          value={front}
+          onChange={(e) => setFront(e.target.value)}
+          placeholder="输入问题或提示文字..."
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white resize-none"
+          rows={4}
+          maxLength={1000}
+        />
+        {errors.front && <p className="mt-1 text-sm text-red-500">{errors.front}</p>}
+        <p className="mt-1 text-sm text-gray-400">{front.length}/1000</p>
+      </div>
+
+      <div>
+        <label htmlFor="back" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+          背面（答案 / 详解）
+        </label>
+        <textarea
+          id="back"
+          value={back}
+          onChange={(e) => setBack(e.target.value)}
+          placeholder="输入答案或详细解释..."
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white resize-none"
+          rows={6}
+          maxLength={2000}
+        />
+        {errors.back && <p className="mt-1 text-sm text-red-500">{errors.back}</p>}
+        <p className="mt-1 text-sm text-gray-400">{back.length}/2000</p>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-4">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="flex-1 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+        >
+          {isLoading ? '保存中...' : '保存卡片'}
+        </button>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 transition-colors"
+          >
+            取消
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
