@@ -1,19 +1,13 @@
-# Quickstart: EBB Memo Card - 用户故事1
+# Quickstart: EBB Memo Card 开发环境
 
-## 开发环境准备
-
-### 前置要求
+## 环境要求
 
 - Node.js 18+
-- npm / yarn / pnpm
+- npm 或 pnpm
 
-### 本地开发
+## 安装步骤
 
 ```bash
-# 克隆仓库
-git clone <repo-url>
-cd ebb-memo-card
-
 # 安装依赖
 npm install
 
@@ -21,44 +15,64 @@ npm install
 npm run dev
 ```
 
-访问 http://localhost:3000 查看应用。
-
 ## 项目结构
 
 ```
-ebb-memo-card/
-├── app/                    # Next.js App Router
-│   ├── page.tsx           # 首页
-│   ├── create/            # 创建卡片
-│   ├── study/             # 学习页面
-│   └── profile/           # 个人中心
-├── components/            # 共享组件
-├── hooks/                 # 自定义 hooks
-├── types/                 # TypeScript 类型
-├── utils/                 # 工具函数
-└── specs/                 # 功能规格文档
+src/
+├── app/              # Next.js App Router 页面
+├── components/       # React 组件
+│   └── common/       # 公共组件
+├── hooks/            # 自定义 Hooks
+├── utils/            # 工具函数
+└── types/            # TypeScript 类型定义
 ```
 
-## 核心功能
+## 关键文件
 
-### 1. 创建卡片
+| 文件 | 说明 |
+|------|------|
+| `src/types/card.ts` | Card 接口和 CardStatus 枚举 |
+| `src/hooks/useLocalStorage.ts` | localStorage 封装 Hook |
+| `src/hooks/useCards.ts` | 卡片 CRUD 操作 |
+| `src/hooks/useLearning.ts` | 学习会话状态管理 |
+| `src/app/page.tsx` | 首页 |
+| `src/app/learn/page.tsx` | 学习页面 |
 
-访问 `/create` 页面，输入正面和背面内容，点击保存。
+## 常用命令
 
-### 2. 学习模式
+```bash
+npm run dev      # 启动开发服务器
+npm run build    # 生产构建
+npm run lint     # 运行 ESLint
+npm run typecheck # 运行 TypeScript 类型检查
+```
 
-访问 `/study` 页面，开始学习。首先显示卡片正面，点击"显示答案"后翻转显示背面，根据记忆情况选择"陌生/模糊/掌握"进行评级。
+## 测试
 
-### 3. 个人中心
+```bash
+npm run test     # 运行测试
+```
 
-访问 `/profile` 页面，查看已创建的卡组和卡片列表。
+## 卡片数据结构
 
-## 数据管理
+```typescript
+interface Card {
+  id: string
+  front: string
+  back: string
+  createdAt: number
+  status: 'pending' | 'forgot' | 'hard' | 'good' | 'easy'
+  nextReviewAt: number | null
+  reviewCount: number
+  lastReviewedAt: number | null
+}
+```
 
-所有数据存储在浏览器 localStorage 中，键名前缀为 `ebb-`。
+## 复习间隔
 
-## 响应式断点
-
-- 手机: < 768px
-- 平板: 768px - 1024px
-- 桌面: > 1024px
+| 状态 | 间隔 |
+|------|------|
+| 忘记 | 1 天 |
+| 困难 | 3 天 |
+| 良好 | 7 天 |
+| 简单 | 14 天 |

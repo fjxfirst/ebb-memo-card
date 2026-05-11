@@ -1,79 +1,107 @@
-# Data Model: EBB Memo Card - 用户故事1
+# Data Model: EBB Memo Card 用户故事1
 
-## Entity Definitions
+## Card Entity
 
-### Card (卡片)
+```typescript
+enum CardStatus {
+  Pending = 'pending',   // 未学习
+  Forgot = 'forgot',     // 忘记 - 1天后复习
+  Hard = 'hard',         // 困难 - 3天后复习
+  Good = 'good',         // 良好 - 7天后复习
+  Easy = 'easy'          // 简单 - 14天后复习
+}
 
-| Field | Type | Validation | Description |
-|-------|------|------------|-------------|
-| id | string | UUID, required | 唯一标识符 |
-| front | string | non-empty, max 1000 chars | 正面内容（问题/提示） |
-| back | string | non-empty, max 2000 chars | 背面内容（答案/详解） |
-| createdAt | number | timestamp, required | 创建时间 |
-| status | '陌生' \| '模糊' \| '掌握' | enum, required | 掌握状态 |
-| nextReviewAt | number | timestamp, required | 下次复习时间 |
-| lastReviewedAt | number | timestamp, optional | 上次复习时间 |
+interface Card {
+  id: string
+  front: string
+  back: string
+  createdAt: number
+  status: CardStatus
+  nextReviewAt: number | null
+  reviewCount: number
+  lastReviewedAt: number | null
+}
+```
 
-### CardGroup (卡组)
+## Interval Constants
 
-| Field | Type | Validation | Description |
-|-------|------|------------|-------------|
-| id | string | UUID, required | 唯一标识符 |
-| name | string | default '我的卡组' | 卡组名称 |
-| maxCapacity | number | const 20 | 最大容量 |
-| cardIds | string[] | array of Card.id | 包含的卡片ID列表 |
-| createdAt | number | timestamp, required | 创建时间 |
+```typescript
+const INTERVALS = {
+  forgot: 1 * 24 * 60 * 60 * 1000,   // 1 day
+  hard: 3 * 24 * 60 * 60 * 1000,     // 3 days
+  good: 7 * 24 * 60 * 60 * 1000,     // 7 days
+  easy: 14 * 24 * 60 * 60 * 1000     // 14 days
+}
+```
 
-### User (用户)
+## Learning Session State
 
-| Field | Type | Validation | Description |
-|-------|------|------------|-------------|
-| id | string | UUID, required | 唯一标识符 |
-| name | string | const '游客' | 用户名（v1固定为游客） |
-| cardGroupId | string | UUID, required | 关联的卡组ID |
-
-### StudyProgress (学习进度)
-
-| Field | Type | Validation | Description |
-|-------|------|------------|-------------|
-| currentCardIndex | number | >= 0 | 当前卡片索引 |
-| sessionCards | string[] | array of Card.id | 本次会话卡片列表 |
-| reviewedCount | number | >= 0 | 已复习数量 |
-| totalCount | number | >= 0 | 总待复习数量 |
+```typescript
+interface LearningState {
+  currentIndex: number   // 当前卡片索引（用于精确恢复）
+  cards: Card[]          // 当前学习的卡片列表
+  isFlipped: boolean     // 卡片是否已翻转
+  sessionStarted: boolean
+}
+```
 
 ## State Transitions
 
-### Card Status Lifecycle
+### Card Lifecycle
 
 ```
-[创建] → 陌生
-   ↓
-陌生 ← → 模糊 ← → 掌握
-   ↑_________|_________|
-         (根据评级变化)
+[创建卡片]
+    │
+    ▼
+status = 'pending', nextReviewAt = null
+    │
+    ▼ [首次学习选择评级]
+    │
+status = 'forgot' | 'hard' | 'good' | 'easy'
+nextReviewAt = now + INTERVALS[status]
+    │
+    ▼ [下次复习时间到达]
+    │
+从对应状态重新评级
 ```
 
-### Study Session States
+### Rating Actions
 
+| Action | Next Status | Next Review Interval |
+|--------|-------------|---------------------|
+| 点击「忘记」 | Forgot | now + 1 day |
+| 点击「困难」 | Hard | now + 3 days |
+| 点击「良好」 | Good | now + 7 days |
+| 点击「简单」 | Easy | now + 14 days |
+
+## Storage
+
+- **Storage Key**: `cards` (localStorage)
+- **Format**: JSON array of Card objects
+- **Constraints**: Maximum 20 cards per group
+
+## Validation Rules
+
+1. `id`: Non-empty string, UUID format recommended
+2. `front`: Non-empty string, max 1000 characters
+3. `back`: Non-empty string, max 5000 characters
+4. `createdAt`: Valid timestamp (Date.now())
+5. `status`: One of CardStatus enum values
+6. `nextReviewAt`: `null` for pending, valid timestamp otherwise
+7. `reviewCount`: Non-negative integer
+8. `lastReviewedAt`: `null` for never reviewed, valid timestamp otherwise
+
+## Card Group (Optional v2)
+
+For future expansion, a card group concept:
+```typescript
+interface CardGroup {
+  id: string
+  name: string
+  cardIds: string[]
+  maxCapacity: 20
+  usedCapacity: number
+}
 ```
-[开始学习] → [展示卡片正面] → [用户查看答案] → [用户评级] → [下一张卡片]
-                                    ↓
-                              [无更多卡片] → [学习完成]
-```
 
-## Storage Keys
-
-| Key | Type | Description |
-|-----|------|-------------|
-| ebb-cards | Card[] | 所有卡片列表 |
-| ebb-card-group | CardGroup | 卡组信息 |
-| ebb-user | User | 用户信息 |
-| ebb-study-progress | StudyProgress | 当前学习进度 |
-| ebb-session-state | { currentCardIndex, sessionCards } | 中断恢复用 |
-
-## Relationships
-
-```
-User (1) → (1) CardGroup (1) → (N) Card
-Card (N) ← study_session (N) StudyProgress
-```
+**Note**: v1 only supports single default group.

@@ -1,37 +1,40 @@
-# Implementation Plan: EBB Memo Card - 用户故事1
+# Implementation Plan: [FEATURE]
 
-**Branch**: `002-ebb-memo-card-user-story` | **Date**: 2026-05-10 | **Spec**: [spec.md](./spec.md)
-**Input**: Feature specification from `/specs/002-ebb-memo-card-user-story/spec.md`
+**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+
+**Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/plan-template.md` for the execution workflow.
 
 ## Summary
 
-构建一个基于艾宾浩斯遗忘曲线的记忆卡片工具网站，支持游客创建纯文本卡片、进行间隔重复学习。v1版本采用纯前端本地存储方案，数据保存在localStorage中。
+[Extract from feature spec: primary requirement + technical approach from research]
 
 ## Technical Context
 
-**Language/Version**: TypeScript 5
-**Primary Dependencies**: Next.js 16, React (Next.js 内置)
-**Storage**: localStorage（浏览器本地存储）
-**Testing**: Jest + React Testing Library（待确认）
-**Target Platform**: Web（响应式：手机、平板、桌面）
-**Project Type**: Web application（前端应用）
-**Performance Goals**: 页面首次加载 < 3秒，操作响应 < 500ms
-**Constraints**: 单游客模式、20张卡片上限、本地存储
-**Scale/Scope**: 单用户，最多20张卡片/卡组
+**Language/Version**: TypeScript 5 (Next.js 16)  
+**Primary Dependencies**: Next.js, React, localStorage (client-side storage)  
+**Storage**: localStorage (JSON serialization) - 单游客模式无需后端  
+**Testing**: Jest + React Testing Library (待确认)  
+**Target Platform**: Web (响应式：手机/平板/桌面)  
+**Project Type**: 前端单页应用 (SPA)  
+**Performance Goals**: <200ms 页面响应，流畅的卡片翻转动画  
+**Constraints**: localStorage 可用性，20张卡片容量限制  
+**Scale/Scope**: 单用户，≤20张卡片，小型数据集
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Constitution Rule | Status | Notes |
+|-----------------|--------|-------|
+| I. API-First Architecture | N/A | 纯前端应用，无外部 API |
+| II. Input Validation & Sanitization | ✅ | 所有用户输入必须验证 |
+| III. Secrets Management | N/A | 无敏感信息存储 |
+| IV. Type Safety | ✅ | TypeScript strict mode |
+| V. Conventional Commits | ✅ | Git hooks 强制执行 |
+| VI. Code Documentation | ✅ | 中文注释要求 |
+| VII. 标识符命名规范 | ✅ | 禁用中文标识符 |
+| VIII. UI 组件复用原则 | ✅ | 识别重复 UI 并抽取 |
 
-| 检查项 | 状态 | 说明 |
-|--------|------|------|
-| TypeScript 5 + strict mode | ✅ Pass | Next.js 16 默认支持 TypeScript |
-| eslint-config-next | ✅ Pass | 项目使用 eslint-config-next |
-| Input Validation | ✅ Pass | 所有用户输入需验证 |
-| Conventional Commits | ✅ Pass | 提交信息需遵循规范 |
-| API-First Architecture | ⚠️ Note | v1为纯前端localStorage应用，无后端API。此原则适用于多用户场景，v1为简化版本。 |
-
-**Violation 需要说明**: API-First Architecture 在 v1 中不适用，因为是单用户本地存储场景，无后端服务。将在多用户版本引入 API 层时满足此原则。
+**GATE**: 所有条目通过，可继续。
 
 ## Project Structure
 
@@ -43,40 +46,40 @@ specs/002-ebb-memo-card-user-story/
 ├── research.md          # Phase 0 output
 ├── data-model.md        # Phase 1 output
 ├── quickstart.md        # Phase 1 output
-├── contracts/           # Phase 1 output (if needed)
-└── tasks.md             # Phase 2 output (/speckit.tasks)
+├── contracts/           # Phase 1 output (N/A - 纯前端)
+└── tasks.md             # Phase 2 output
 ```
 
 ### Source Code (repository root)
 
 ```text
-app/                    # Next.js App Router pages
-├── page.tsx            # 首页
-├── create/             # 创建卡片页面
-├── study/             # 学习页面
-├── profile/           # 个人中心页面
-├── components/        # 共享组件
-│   ├── Card.tsx       # 卡片组件
-│   ├── CardForm.tsx   # 卡片表单
-│   ├── StudyCard.tsx  # 学习卡片
-│   └── Progress.tsx   # 进度显示
-├── hooks/             # 自定义 hooks
-│   ├── useCards.ts    # 卡片 CRUD 操作
-│   ├── useStudy.ts    # 学习逻辑
-│   └── useStorage.ts  # localStorage 封装
-├── types/              # TypeScript 类型定义
-├── utils/             # 工具函数
-│   ├── ebbinghaus.ts   # 艾宾浩斯间隔算法
-│   └── storage.ts      # 存储工具
-└── styles/            # 样式文件
+src/
+├── app/                 # Next.js App Router 页面
+├── components/          # React 组件
+│   └── common/          # 公共组件
+├── hooks/               # 自定义 Hooks
+├── utils/               # 工具函数
+└── types/               # TypeScript 类型定义
 ```
 
-**Structure Decision**: 基于 Next.js 16 App Router 的单页应用结构，使用 React hooks 管理状态，数据存储在 localStorage。
+**Structure Decision**: Next.js App Router 结构，组件按功能模块组织，公共组件抽取到 `common/` 目录
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+无违规项。
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|---------------------------------------|
-| API-First Architecture 不适用 | v1为单用户本地存储场景，无后端服务 | 多用户场景需要 API 层，v1 为简化版本先行 |
+## Phase 0: Research
+
+**Research Topics**:
+1. Next.js 16 App Router 最佳实践
+2. localStorage 数据持久化策略
+3. React 状态管理方案 (useState/useReducer vs Context)
+
+**Output**: `research.md`
+
+## Phase 1: Design
+
+**Deliverables**:
+- `data-model.md` - Card 接口定义、状态枚举
+- `quickstart.md` - 开发者快速上手指南
+- 更新 `AGENTS.md` 中的 plan 引用
