@@ -1,11 +1,12 @@
 <!--
 Sync Impact Report:
-- Version change: 1.0.0 → 1.1.0
+- Version change: 1.1.0 → 1.2.0 (MINOR - 新增原则)
 - Modified principles: None
-- Added sections: Project Overview
+- Added sections: VI. Code Documentation (Core Principles)
 - Removed sections: None
-- Templates requiring updates: None
+- Templates requiring updates: ⚠ pending review (plan-template.md, spec-template.md, tasks-template.md - 需确认是否需要增加文档相关检查项)
 - Deferred: RATIFICATION_DATE (TODO)
+- Follow-up: 确认 README.md 是否需要更新以反映新的代码注释要求
 -->
 
 # EBB Memo Card Constitution
@@ -19,7 +20,7 @@ EBB Memo Card is a smart spaced repetition study tool based on the Ebbinghaus fo
 - Study/memory mode with card review
 - Self-assessment grading: "Unfamiliar / Fuzzy / Mastered"
 - Automatic spaced repetition scheduling based on Ebbinghaus intervals
--循环刷题 until all cards are marked as mastered
+- 循环刷题 until all cards are marked as mastered
 
 ## Core Principles
 
@@ -47,6 +48,15 @@ The project MUST use TypeScript 5 with strict type checking enabled. ESLint conf
 Git commit messages MUST follow the Conventional Commits specification: `type(scope): description`. Types include: feat, fix, docs, style, refactor, test, chore.
 
 **Rationale**: Enables automated changelog generation and semantic versioning. Provides clear, searchable commit history.
+
+### VI. Code Documentation
+编写代码后必须补充合理的注释，具体要求如下：
+1. **状态变量**：必须说明其用途，帮助理解数据流转
+2. **条件判断**：必须解释判断逻辑的目的和分支条件
+3. **复杂逻辑**：必须说明算法思路、边界条件处理和关键步骤
+4. **注释语言**：注释必须使用中文，保持简洁清晰
+
+**Rationale**: 清晰的注释提升代码可维护性，降低协作成本，加速新成员上手。良好的文档注释是技术债务的预防性措施。
 
 ## Technology Stack
 
@@ -78,6 +88,7 @@ Git commit messages MUST follow the Conventional Commits specification: `type(sc
 1. TypeScript strict mode enabled
 2. ESLint rules from `eslint-config-next` MUST pass with no errors
 3. Pre-commit hooks MUST verify linting and type checking
+4. 代码注释必须遵循第六条原则（Code Documentation）
 
 ### API Development
 1. Define API contract before implementation
@@ -104,4 +115,4 @@ This constitution supersedes all other project practices. All implementations, P
 - Complexity MUST be justified against simpler alternatives
 - Security-sensitive changes require explicit security review
 
-**Version**: 1.1.0 | **Ratified**: TODO(RATIFICATION_DATE): Initial constitution - ratification date to be determined | **Last Amended**: 2026-05-10
+**Version**: 1.2.0 | **Ratified**: TODO(RATIFICATION_DATE): Initial constitution - ratification date to be determined | **Last Amended**: 2026-05-11
