@@ -4,16 +4,17 @@ import { useState, useEffect, useCallback } from 'react';
 import { getItem, setItem, removeItem } from '@/utils/storage';
 
 export function useStorage<T>(key: string, initialValue: T) {
-  const [storedValue, setStoredValue] = useState<T>(initialValue);
+  const [storedValue, setStoredValue] = useState<T>(() => {
+    if (typeof window === 'undefined') return initialValue;
+    const value = getItem<T>(key);
+    return value !== null ? value : initialValue;
+  });
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const value = getItem<T>(key);
-    if (value !== null) {
-      setStoredValue(value);
-    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsLoaded(true);
-  }, [key]);
+  }, []);
 
   const setValue = useCallback((value: T | ((val: T) => T)) => {
     const valueToStore = value instanceof Function ? value(storedValue) : value;

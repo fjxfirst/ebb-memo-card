@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import StudyCard from '@/components/StudyCard';
@@ -26,9 +26,14 @@ export default function StudyPage() {
     }
   }, [cardsLoaded, cards.length, startSession]);
 
+  const prevCardIdRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
-    setIsFlipped(false);
-  }, [currentCard]);
+    if (prevCardIdRef.current !== currentCard?.id) {
+      setIsFlipped(false);
+      prevCardIdRef.current = currentCard?.id;
+    }
+  }, [currentCard?.id]);
 
   const handleFlip = () => {
     setIsFlipped(true);

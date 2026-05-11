@@ -1,14 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import CardListItem from '@/components/CardListItem';
 import { useCards } from '@/hooks/useCards';
 import { useCardGroup } from '@/hooks/useCardGroup';
 
 export default function ProfilePage() {
-  const router = useRouter();
   const { cards, deleteCard, isLoaded } = useCards();
   const { user, cardGroup, getCardGroupStats } = useCardGroup();
 

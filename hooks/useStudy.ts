@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { Card } from '@/types';
 import { useCards } from './useCards';
 import { useStorage } from './useStorage';
@@ -24,6 +24,11 @@ export function useStudy() {
   const [reviewedCount, setReviewedCount] = useState(0);
 
   const startSession = useCallback(() => {
+    if (sessionState.sessionCards.length > 0) {
+      setIsStudying(true);
+      return true;
+    }
+
     const dueCardIds = getDueCards(cards);
     if (dueCardIds.length === 0) {
       return false;
@@ -36,7 +41,7 @@ export function useStudy() {
     setReviewedCount(0);
     setIsStudying(true);
     return true;
-  }, [cards, setSessionState]);
+  }, [cards, sessionState.sessionCards.length, setSessionState]);
 
   const getCurrentCard = useCallback((): Card | null => {
     if (!isStudying || sessionState.sessionCards.length === 0) {

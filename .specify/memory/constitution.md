@@ -1,12 +1,11 @@
 <!--
 Sync Impact Report:
-- Version change: 1.1.0 → 1.2.0 (MINOR - 新增原则)
+- Version change: 1.2.0 → 1.3.0 (MINOR - 新增两条原则)
 - Modified principles: None
-- Added sections: VI. Code Documentation (Core Principles)
+- Added sections: VII. 标识符命名规范 (Core Principles), VIII. UI 组件复用原则 (Core Principles)
 - Removed sections: None
-- Templates requiring updates: ⚠ pending review (plan-template.md, spec-template.md, tasks-template.md - 需确认是否需要增加文档相关检查项)
-- Deferred: RATIFICATION_DATE (TODO)
-- Follow-up: 确认 README.md 是否需要更新以反映新的代码注释要求
+- Templates requiring updates: ✅ plan-template.md, spec-template.md, tasks-template.md - 无需修改（模板不涉及具体代码规范）
+- Follow-up: 无
 -->
 
 # EBB Memo Card Constitution
@@ -57,6 +56,53 @@ Git commit messages MUST follow the Conventional Commits specification: `type(sc
 4. **注释语言**：注释必须使用中文，保持简洁清晰
 
 **Rationale**: 清晰的注释提升代码可维护性，降低协作成本，加速新成员上手。良好的文档注释是技术债务的预防性措施。
+
+### VII. 标识符命名规范 (NON-NEGOTIABLE)
+TypeScript 代码中禁止使用中文作为以下标识符：
+- 枚举（Enum）的键名和值
+- 对象（Object）的键名（Key）
+- 接口/类型的属性名
+
+**错误示例**：
+```typescript
+enum Status {
+  待处理 = 'pending',
+  已完成 = 'completed'
+}
+
+const messages = {
+  '错误提示': 'Something went wrong',
+  '成功提示': 'Operation succeeded'
+}
+```
+
+**正确示例**：
+```typescript
+enum Status {
+  Pending = 'pending',
+  Completed = 'completed'
+}
+
+const messages = {
+  errorPrompt: 'Something went wrong',
+  successPrompt: 'Operation succeeded'
+}
+```
+
+**Rationale**: 英文标识符确保代码在国际化和团队协作中的可读性，避免字符编码问题，提升代码可维护性。
+
+### VIII. UI 组件复用原则 (NON-NEGOTIABLE)
+开发时必须遵循组件复用原则：
+
+**识别重复 UI**：当发现两个或以上位置出现相同或相似的 UI 样式/结构时，必须抽取成公共组件
+
+**组件抽取时机**：同一 UI 模式出现第 2 次时，就应该抽取
+
+**组件放置位置**：
+- 通用组件 → `src/components/common/`
+- 领域特定组件 → 相关功能目录
+
+**Rationale**: 避免重复代码，降低维护成本，确保 UI 一致性，加快开发速度。
 
 ## Technology Stack
 
@@ -115,4 +161,4 @@ This constitution supersedes all other project practices. All implementations, P
 - Complexity MUST be justified against simpler alternatives
 - Security-sensitive changes require explicit security review
 
-**Version**: 1.2.0 | **Ratified**: TODO(RATIFICATION_DATE): Initial constitution - ratification date to be determined | **Last Amended**: 2026-05-11
+**Version**: 1.3.0 | **Ratified**: TODO(RATIFICATION_DATE): Initial constitution - ratification date to be determined | **Last Amended**: 2026-05-11
