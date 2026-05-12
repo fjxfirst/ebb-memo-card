@@ -12,14 +12,12 @@ import { CardStatus } from '@/types';
 
 export default function StudyPage() {
   const router = useRouter();
-  const { getCurrentCard, startSession, handleRate, endSession, getProgress, isStudying, isLoaded } = useStudy();
+  const { getCurrentCard, startSession, handleRate, endSession, getProgress, isStudying, isLoaded, isSessionComplete } = useStudy();
   const { cards, isLoaded: cardsLoaded } = useCards();
   const [isFlipped, setIsFlipped] = useState(false);
 
   const currentCard = getCurrentCard();
   const progress = getProgress();
-  const masteredCount = cards.filter(c => c.status === '掌握').length;
-
   useEffect(() => {
     if (cardsLoaded && cards.length > 0) {
       startSession();
@@ -79,7 +77,9 @@ export default function StudyPage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-gray-500 dark:text-gray-400 mb-6">今日学习完成！</p>
+          <p className="text-gray-500 dark:text-gray-400 mb-6">
+            {isSessionComplete() ? '今日学习完成！' : '当前没有可继续的学习卡片'}
+          </p>
           <div className="flex gap-4 justify-center">
             <Link
               href="/profile"
@@ -101,25 +101,27 @@ export default function StudyPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="w-full p-4 flex justify-between items-center max-w-2xl mx-auto">
+      <header className="w-full p-4 sm:p-5 flex justify-between items-center max-w-2xl mx-auto gap-3">
         <button
           onClick={handleExit}
-          className="text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white"
+          className="min-h-11 px-2 text-sm sm:text-base text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white"
         >
           退出学习
         </button>
-        <h1 className="text-xl font-bold text-gray-800 dark:text-white">学习模式</h1>
-        <div className="w-16" />
+        <h1 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-white">学习模式</h1>
+        <div className="w-10 sm:w-16" />
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-8">
+      <main className="max-w-2xl mx-auto px-4 py-5 sm:py-8">
         <Progress
           current={progress.current}
           total={progress.total}
-          masteredCount={masteredCount}
+          round={progress.round}
+          windowSize={progress.windowSize}
+          easyCount={progress.easyCount}
         />
 
-        <div className="my-12">
+        <div className="my-6 sm:my-10 lg:my-12">
           <StudyCard
             card={currentCard}
             isFlipped={isFlipped}
@@ -128,7 +130,7 @@ export default function StudyPage() {
         </div>
 
         {isFlipped && (
-          <div className="mt-8">
+          <div className="mt-6 sm:mt-8">
             <p className="text-center text-gray-600 dark:text-gray-400 mb-4">
               根据你的记忆情况选择评级
             </p>
@@ -139,7 +141,7 @@ export default function StudyPage() {
         {!isFlipped && (
           <button
             onClick={handleFlip}
-            className="w-full max-w-lg mx-auto block px-6 py-4 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-colors text-lg"
+            className="w-full max-w-lg mx-auto block min-h-12 px-6 py-3 sm:py-4 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-colors text-base sm:text-lg"
           >
             显示答案
           </button>

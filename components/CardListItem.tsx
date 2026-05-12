@@ -1,6 +1,7 @@
 'use client';
 
 import { Card } from '@/types';
+import { getStatusLabel, isDueForReview } from '@/utils/ebbinghaus';
 
 interface CardListItemProps {
   card: Card;
@@ -8,11 +9,21 @@ interface CardListItemProps {
 }
 
 export default function CardListItem({ card, onDelete }: CardListItemProps) {
-  const handleDelete = () => {
-    if (window.confirm('确定删除此卡片吗？')) {
-      onDelete(card.id);
-    }
-  };
+  const handleDelete = () => onDelete(card.id);
+
+  const statusColor = card.status === 'easy'
+    ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
+    : card.status === 'good'
+      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300'
+      : card.status === 'hard'
+        ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
+        : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300';
+
+  const reviewText = card.reviewCount === 0 || card.nextReviewAt === null
+    ? '新建未学习'
+    : isDueForReview(card.nextReviewAt)
+      ? '今日待复习'
+      : `下次复习：${new Date(card.nextReviewAt).toLocaleDateString('zh-CN')}`;
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex justify-between items-start gap-4">
@@ -20,18 +31,13 @@ export default function CardListItem({ card, onDelete }: CardListItemProps) {
         <p className="text-gray-900 dark:text-white font-medium truncate">{card.front}</p>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 truncate">{card.back}</p>
         <div className="flex items-center gap-2 mt-2">
-          <span className={`text-xs px-2 py-1 rounded-full ${
-            card.status === '掌握'
-              ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
-              : card.status === '模糊'
-              ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
-              : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
-          }`}>
-            {card.status}
+          <span className={`text-xs px-2 py-1 rounded-full ${statusColor}`}>
+            {card.reviewCount === 0 ? '新建未学习' : getStatusLabel(card.status)}
           </span>
           <span className="text-xs text-gray-400">
             {new Date(card.createdAt).toLocaleDateString('zh-CN')}
           </span>
+          <span className="text-xs text-gray-400">{reviewText}</span>
         </div>
       </div>
       <button

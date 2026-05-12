@@ -34,7 +34,7 @@ const INTERVALS = {
 }
 ```
 
-## Learning Session State
+## Learning Session State (Legacy v1)
 
 ```typescript
 interface LearningState {
@@ -44,6 +44,29 @@ interface LearningState {
   sessionStarted: boolean
 }
 ```
+
+## Session State (Current v2 Window Session)
+
+```typescript
+interface SessionState {
+  version: 2
+  isActive: boolean
+  windowSize: number              // 固定窗口长度 m=5（不足时取 n）
+  round: number                   // 当前轮次
+  allSessionCardIds: string[]     // 本次会话涉及的全部卡片
+  pendingIds: string[]            // 尚未进入窗口的待补卡集合
+  activeWindowIds: string[]       // 当前窗口中的卡片队列
+  currentCardIndex: number        // 当前窗口卡片索引
+  roundRatings: Record<string, CardStatus>     // 本轮评级记录
+  cardWorstRatings: Record<string, CardStatus> // 会话期内最差评级聚合
+  easyCardIds: string[]           // 至少一次被评为 easy 的卡片 ID
+}
+```
+
+### Completion Rule
+
+- 会话仅在 `allSessionCardIds` 中所有卡片均出现在 `easyCardIds` 时完成（FR-022）
+- `roundRatings` 用于轮次结束时重排（忘记 > 困难 > 良好）并移出 easy 卡片
 
 ## State Transitions
 
@@ -74,11 +97,19 @@ nextReviewAt = now + INTERVALS[status]
 | 点击「良好」 | Good | now + 7 days |
 | 点击「简单」 | Easy | now + 14 days |
 
+### Worst-Rating Aggregation in a Session
+
+同一张卡在单次会话可被多次评分，最终间隔按最差表现决定：
+
+`forgot > hard > good > easy`
+
 ## Storage
 
 - **Storage Key**: `cards` (localStorage)
 - **Format**: JSON array of Card objects
 - **Constraints**: Maximum 20 cards per group
+- **Session Storage Key**: `sessionState` (localStorage)
+- **Session Format**: `SessionState` (versioned, current version=2)
 
 ## Validation Rules
 

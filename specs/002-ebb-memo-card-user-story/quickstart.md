@@ -15,28 +15,27 @@ npm install
 npm run dev
 ```
 
-## 项目结构
+## 项目结构（实际）
 
 ```
-src/
-├── app/              # Next.js App Router 页面
-├── components/       # React 组件
-│   └── common/       # 公共组件
-├── hooks/            # 自定义 Hooks
-├── utils/            # 工具函数
-└── types/            # TypeScript 类型定义
+app/                  # Next.js App Router 页面
+components/           # React 组件
+hooks/                # 自定义 Hooks
+utils/                # 工具函数
+types/                # TypeScript 类型定义
+specs/002-ebb-memo-card-user-story/  # 规格与任务文档
 ```
 
 ## 关键文件
 
 | 文件 | 说明 |
 |------|------|
-| `src/types/card.ts` | Card 接口和 CardStatus 枚举 |
-| `src/hooks/useLocalStorage.ts` | localStorage 封装 Hook |
-| `src/hooks/useCards.ts` | 卡片 CRUD 操作 |
-| `src/hooks/useLearning.ts` | 学习会话状态管理 |
-| `src/app/page.tsx` | 首页 |
-| `src/app/learn/page.tsx` | 学习页面 |
+| `types/index.ts` | Card、SessionState 等核心类型 |
+| `hooks/useStorage.ts` | localStorage 封装 Hook |
+| `hooks/useCards.ts` | 卡片 CRUD 与容量限制 |
+| `hooks/useStudy.ts` | 窗口化学习会话状态管理 |
+| `app/page.tsx` | 首页 |
+| `app/study/page.tsx` | 学习页面 |
 
 ## 常用命令
 
@@ -44,13 +43,12 @@ src/
 npm run dev      # 启动开发服务器
 npm run build    # 生产构建
 npm run lint     # 运行 ESLint
-npm run typecheck # 运行 TypeScript 类型检查
 ```
 
-## 测试
+## 验证
 
 ```bash
-npm run test     # 运行测试
+npm run lint     # 推荐的基础校验命令
 ```
 
 ## 卡片数据结构

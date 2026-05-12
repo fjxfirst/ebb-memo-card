@@ -27,7 +27,7 @@ export default function Home() {
             艾宾浩斯记忆卡片
           </h2>
           <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl">
-            基于科学遗忘曲线，智能安排复习时间，让记忆更高效
+            四评级学习流程（忘记 / 困难 / 良好 / 简单），结合艾宾浩斯间隔复习，让记忆更高效
           </p>
         </div>
 
@@ -43,14 +43,14 @@ export default function Home() {
             <div className="text-3xl mb-4">🧠</div>
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">间隔学习</h3>
             <p className="text-gray-600 dark:text-gray-400">
-              根据遗忘曲线，自动安排最佳复习时间
+              每次学习按窗口轮次推进，全部卡片至少一次「简单」才算完成
             </p>
           </div>
           <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
             <div className="text-3xl mb-4">📊</div>
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">追踪进度</h3>
             <p className="text-gray-600 dark:text-gray-400">
-              掌握程度一目了然，直到所有卡片都记住
+              今日待复习与掌握情况实时可见，学习路径更清晰
             </p>
           </div>
         </div>
@@ -68,15 +68,15 @@ export default function Home() {
             </li>
             <li className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm">3</span>
-              <span>点击「开始学习」进入学习模式</span>
+              <span>创建完成后点击「保存并开始学习」，进入学习模式</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm">4</span>
-              <span>查看答案后，根据记忆情况选择「陌生」「模糊」或「掌握」</span>
+              <span>查看答案后，根据记忆情况选择「忘记 / 困难 / 良好 / 简单」</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm">5</span>
-              <span>系统会根据你的选择自动安排下次复习时间</span>
+              <span>系统会按最差评级安排下次复习；会话内全部卡片至少一次「简单」后完成今日学习</span>
             </li>
           </ol>
         </div>
@@ -92,7 +92,7 @@ export default function Home() {
             href="/study"
             className="px-8 py-4 border-2 border-blue-600 text-blue-600 text-lg font-medium rounded-xl hover:bg-blue-50 transition-colors dark:text-blue-400 dark:border-blue-400 dark:hover:bg-gray-800 text-center"
           >
-            开始学习
+            进入学习页
           </Link>
         </div>
       </main>

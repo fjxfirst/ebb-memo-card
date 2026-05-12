@@ -10,37 +10,44 @@ interface StudyCardProps {
 
 export default function StudyCard({ card, isFlipped, onFlip }: StudyCardProps) {
   return (
-    <div className="w-full max-w-lg mx-auto">
+    <div className="w-full max-w-lg mx-auto px-1 sm:px-0">
       <div
-        className={`relative min-h-[300px] cursor-pointer transition-transform duration-500 transform-style-preserve-3d ${
-          isFlipped ? 'rotate-y-180' : ''
-        }`}
+        className="relative min-h-60 sm:min-h-70 lg:min-h-80 cursor-pointer rounded-2xl transition-transform duration-500"
+        style={{
+          transformStyle: 'preserve-3d',
+          transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+        }}
         onClick={onFlip}
       >
         <div
-          className={`absolute inset-0 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 flex flex-col items-center justify-center backface-hidden ${
-            isFlipped ? 'hidden' : ''
-          }`}
+          className="absolute inset-0 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-5 sm:p-8 flex flex-col items-center justify-center"
+          style={{
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+          }}
         >
-          <p className="text-gray-400 text-sm mb-4">点击查看答案</p>
-          <p className="text-xl text-gray-900 dark:text-white text-center font-medium">
+          <p className="text-gray-400 text-xs sm:text-sm mb-3 sm:mb-4">点击查看答案</p>
+          <p className="text-lg sm:text-xl text-gray-900 dark:text-white text-center font-medium break-words">
             {card.front}
           </p>
         </div>
 
         <div
-          className={`absolute inset-0 bg-blue-50 dark:bg-blue-900 rounded-2xl shadow-lg border border-blue-200 dark:border-blue-700 p-8 flex flex-col items-center justify-center ${
-            isFlipped ? '' : 'hidden'
-          }`}
+          className="absolute inset-0 bg-blue-50 dark:bg-blue-900 rounded-2xl shadow-lg border border-blue-200 dark:border-blue-700 p-5 sm:p-8 flex flex-col items-center justify-center"
+          style={{
+            transform: 'rotateY(180deg)',
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+          }}
         >
-          <p className="text-blue-600 dark:text-blue-300 text-sm mb-4">答案</p>
-          <p className="text-lg text-gray-900 dark:text-white text-center">
+          <p className="text-blue-600 dark:text-blue-300 text-xs sm:text-sm mb-3 sm:mb-4">答案</p>
+          <p className="text-base sm:text-lg text-gray-900 dark:text-white text-center break-words">
             {card.back}
           </p>
         </div>
       </div>
 
-      <p className="text-center text-gray-400 text-sm mt-4">
+      <p className="text-center text-gray-400 text-xs sm:text-sm mt-3 sm:mt-4">
         {isFlipped ? '根据记忆情况选择评级' : '点击卡片显示答案'}
       </p>
     </div>

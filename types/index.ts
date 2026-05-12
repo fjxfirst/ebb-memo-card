@@ -1,4 +1,4 @@
-export type CardStatus = '陌生' | '模糊' | '掌握';
+export type CardStatus = 'forgot' | 'hard' | 'good' | 'easy';
 
 export interface Card {
   id: string;
@@ -6,8 +6,9 @@ export interface Card {
   back: string;
   createdAt: number;
   status: CardStatus;
-  nextReviewAt: number;
-  lastReviewedAt?: number;
+  nextReviewAt: number | null;
+  reviewCount: number;
+  lastReviewedAt: number | null;
 }
 
 export interface CardGroup {
@@ -32,8 +33,17 @@ export interface StudyProgress {
 }
 
 export interface SessionState {
+  version: 2;
+  isActive: boolean;
+  windowSize: number;
+  round: number;
+  allSessionCardIds: string[];
+  pendingIds: string[];
+  activeWindowIds: string[];
   currentCardIndex: number;
-  sessionCards: string[];
+  roundRatings: Record<string, CardStatus>;
+  cardWorstRatings: Record<string, CardStatus>;
+  easyCardIds: string[];
 }
 
 export interface StorageData {

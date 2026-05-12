@@ -5,6 +5,7 @@ export const StorageKeys = {
   CARD_GROUP: `${STORAGE_PREFIX}card-group`,
   USER: `${STORAGE_PREFIX}user`,
   STUDY_PROGRESS: `${STORAGE_PREFIX}study-progress`,
+  // 会话快照：用于刷新后恢复窗口/轮次进度。
   SESSION_STATE: `${STORAGE_PREFIX}session-state`,
 } as const;
 
@@ -34,4 +35,8 @@ export function clearAll(): void {
   Object.values(StorageKeys).forEach(key => {
     localStorage.removeItem(key);
   });
+}
+
+export function resetSessionState(): void {
+  removeItem(StorageKeys.SESSION_STATE);
 }

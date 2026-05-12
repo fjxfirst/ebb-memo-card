@@ -1,34 +1,81 @@
 'use client';
 
 import { useCallback } from 'react';
-import { Card } from '@/types';
+import { useEffect } from 'react';
+import { Card, CardStatus } from '@/types';
 import { useStorage } from './useStorage';
 import { generateUUID } from '@/utils/uuid';
 import { calculateNextReviewTime } from '@/utils/ebbinghaus';
 import { StorageKeys } from '@/utils/storage';
 
 const MAX_CAPACITY = 20;
+const INITIAL_NEW_CARD_STATUS: CardStatus = 'good';
+
+function normalizeStatus(status: unknown): CardStatus {
+  if (status === 'forgot' || status === 'hard' || status === 'good' || status === 'easy') return status;
+  if (status === '陌生') return 'forgot';
+  if (status === '模糊') return 'hard';
+  return 'good';
+}
+
+function normalizeCard(card: Partial<Card> & { id: string; front: string; back: string; createdAt: number }): Card {
+  const status = normalizeStatus(card.status);
+  return {
+    id: card.id,
+    front: card.front,
+    back: card.back,
+    createdAt: card.createdAt,
+    status,
+    nextReviewAt: card.nextReviewAt ?? null,
+    reviewCount: card.reviewCount ?? (card.lastReviewedAt ? 1 : 0),
+    lastReviewedAt: card.lastReviewedAt ?? null,
+  };
+}
 
 export function useCards() {
   const { value: cards, setValue: setCards, isLoaded } = useStorage<Card[]>(StorageKeys.CARDS, []);
+  const canCreateCard = useCallback(() => {
+    return isLoaded && cards.length < MAX_CAPACITY;
+  }, [cards.length, isLoaded]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    // 存量数据迁移：旧三态/缺失字段在加载后统一补齐。
+    const normalizedCards = cards.map(card => normalizeCard(card as Card & { id: string; front: string; back: string; createdAt: number }));
+    const changed = normalizedCards.some((card, index) => {
+      const current = cards[index];
+      return !current || JSON.stringify(card) !== JSON.stringify(current);
+    });
+    if (changed) setCards(normalizedCards);
+  }, [cards, isLoaded, setCards]);
 
   const createCard = useCallback((front: string, back: string): Card | null => {
-    if (cards.length >= MAX_CAPACITY) {
+    const normalizedFront = front.trim();
+    const normalizedBack = back.trim();
+
+    if (!normalizedFront || !normalizedBack) {
+      return null;
+    }
+
+    if (!isLoaded || cards.length >= MAX_CAPACITY) {
       return null;
     }
 
     const newCard: Card = {
       id: generateUUID(),
-      front,
-      back,
+      front: normalizedFront,
+      back: normalizedBack,
       createdAt: Date.now(),
-      status: '陌生',
-      nextReviewAt: calculateNextReviewTime('陌生'),
+      // 新建卡片保持四态中的默认状态，并通过 reviewCount=0 + nextReviewAt=null 标识“新建未学习”。
+      status: INITIAL_NEW_CARD_STATUS,
+      nextReviewAt: null,
+      reviewCount: 0,
+      lastReviewedAt: null,
     };
 
     setCards([...cards, newCard]);
     return newCard;
-  }, [cards, setCards]);
+  }, [cards, isLoaded, setCards]);
 
   const updateCard = useCallback((id: string, updates: Partial<Card>) => {
     setCards(cards.map(card =>
@@ -40,18 +87,23 @@ export function useCards() {
     setCards(cards.filter(card => card.id !== id));
   }, [cards, setCards]);
 
-  const rateCard = useCallback((id: string, status: '陌生' | '模糊' | '掌握') => {
+  const applySessionRating = useCallback((id: string, status: CardStatus, ratedAt = Date.now()) => {
     setCards(cards.map(card =>
       card.id === id
         ? {
             ...card,
             status,
-            lastReviewedAt: Date.now(),
-            nextReviewAt: calculateNextReviewTime(status),
+            reviewCount: card.reviewCount + 1,
+            lastReviewedAt: ratedAt,
+            nextReviewAt: calculateNextReviewTime(status, ratedAt),
           }
         : card
     ));
   }, [cards, setCards]);
+
+  const rateCard = useCallback((id: string, status: CardStatus) => {
+    applySessionRating(id, status);
+  }, [applySessionRating]);
 
   const getCard = useCallback((id: string): Card | undefined => {
     return cards.find(card => card.id === id);
@@ -62,7 +114,7 @@ export function useCards() {
   }, [cards]);
 
   const getRemainingCapacity = useCallback((): number => {
-    return MAX_CAPACITY - cards.length;
+    return Math.max(0, MAX_CAPACITY - cards.length);
   }, [cards]);
 
   return {
@@ -72,9 +124,11 @@ export function useCards() {
     updateCard,
     deleteCard,
     rateCard,
+    applySessionRating,
     getCard,
     getCardsCount,
     getRemainingCapacity,
+    canCreateCard,
     maxCapacity: MAX_CAPACITY,
   };
 }

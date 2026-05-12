@@ -6,6 +6,7 @@ import { useStorage } from './useStorage';
 import { useCards } from './useCards';
 import { generateUUID } from '@/utils/uuid';
 import { StorageKeys } from '@/utils/storage';
+import { isDueForReview } from '@/utils/ebbinghaus';
 
 const DEFAULT_CARD_GROUP: CardGroup = {
   id: generateUUID(),
@@ -31,23 +32,29 @@ export function useCardGroup() {
 
   const { cards } = useCards();
 
+  const getTodayDueReviewCount = () => {
+    return cards.filter(card => card.reviewCount > 0 && isDueForReview(card.nextReviewAt)).length;
+  };
+
   useEffect(() => {
     if (cardGroupLoaded && cardGroup.id === DEFAULT_CARD_GROUP.id) {
       setCardGroup(DEFAULT_CARD_GROUP);
     }
-  }, [cardGroupLoaded, setCardGroup]);
+  }, [cardGroup.id, cardGroupLoaded, setCardGroup]);
 
   useEffect(() => {
     if (userLoaded && user.id === DEFAULT_USER.id) {
       setUser(DEFAULT_USER);
     }
-  }, [userLoaded, setUser]);
+  }, [setUser, user.id, userLoaded]);
 
   const getCardGroupStats = () => {
-    const masteredCount = cards.filter(card => card.status === '掌握').length;
+    const masteredCount = cards.filter(card => card.status === 'easy').length;
+    const dueTodayCount = getTodayDueReviewCount();
     return {
       totalCards: cards.length,
       masteredCount,
+      dueTodayCount,
       remainingCount: cards.length - masteredCount,
     };
   };
@@ -59,5 +66,6 @@ export function useCardGroup() {
     user,
     isFullyLoaded,
     getCardGroupStats,
+    getTodayDueReviewCount,
   };
 }

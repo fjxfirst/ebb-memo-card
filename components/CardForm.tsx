@@ -3,14 +3,16 @@
 import { useState } from 'react';
 
 interface CardFormProps {
-  onSubmit: (front: string, back: string) => void;
+  onSubmit: (front: string, back: string, action: 'save' | 'continue' | 'study') => boolean | Promise<boolean>;
   onCancel?: () => void;
   isLoading?: boolean;
+  disabledActions?: Partial<Record<'save' | 'continue' | 'study', boolean>>;
 }
 
-export default function CardForm({ onSubmit, onCancel, isLoading = false }: CardFormProps) {
+export default function CardForm({ onSubmit, onCancel, isLoading = false, disabledActions }: CardFormProps) {
   const [front, setFront] = useState('');
   const [back, setBack] = useState('');
+  const [action, setAction] = useState<'save' | 'continue' | 'study'>('save');
   const [errors, setErrors] = useState<{ front?: string; back?: string }>({});
 
   const validate = (): boolean => {
@@ -32,12 +34,21 @@ export default function CardForm({ onSubmit, onCancel, isLoading = false }: Card
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (validate()) {
-      onSubmit(front.trim(), back.trim());
+      const succeed = await onSubmit(front.trim(), back.trim(), action);
+      if (succeed && action === 'continue') {
+        setFront('');
+        setBack('');
+        setErrors({});
+      }
     }
   };
+
+  const isEmpty = !front.trim() || !back.trim();
+  const isDisabled = isLoading || isEmpty;
+  const isActionDisabled = (target: 'save' | 'continue' | 'study') => isDisabled || Boolean(disabledActions?.[target]);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -78,10 +89,27 @@ export default function CardForm({ onSubmit, onCancel, isLoading = false }: Card
       <div className="flex flex-col sm:flex-row gap-4">
         <button
           type="submit"
-          disabled={isLoading}
+          onClick={() => setAction('save')}
+          disabled={isActionDisabled('save')}
           className="flex-1 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
         >
-          {isLoading ? '保存中...' : '保存卡片'}
+          {isLoading && action === 'save' ? '保存中...' : '保存并返回卡片列表'}
+        </button>
+        <button
+          type="submit"
+          onClick={() => setAction('continue')}
+          disabled={isActionDisabled('continue')}
+          className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-100 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 transition-colors"
+        >
+          {isLoading && action === 'continue' ? '保存中...' : '保存并继续创建'}
+        </button>
+        <button
+          type="submit"
+          onClick={() => setAction('study')}
+          disabled={isActionDisabled('study')}
+          className="flex-1 px-6 py-3 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+        >
+          {isLoading && action === 'study' ? '保存中...' : '保存并开始学习'}
         </button>
         {onCancel && (
           <button
@@ -93,6 +121,7 @@ export default function CardForm({ onSubmit, onCancel, isLoading = false }: Card
           </button>
         )}
       </div>
+      {isEmpty && <p className="text-sm text-amber-600 dark:text-amber-400">请先填写正面和背面内容后再保存。</p>}
     </form>
   );
 }

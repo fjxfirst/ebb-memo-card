@@ -5,34 +5,47 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import CardForm from '@/components/CardForm';
 import { useCards } from '@/hooks/useCards';
+import { resetSessionState } from '@/utils/storage';
 
 export default function CreatePage() {
   const router = useRouter();
-  const { createCard, getCardsCount, maxCapacity, isLoaded } = useCards();
+  const { createCard, getCardsCount, getRemainingCapacity, canCreateCard, maxCapacity, isLoaded } = useCards();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const currentCount = isLoaded ? getCardsCount() : 0;
   const remainingCapacity = maxCapacity - currentCount;
   const isAtCapacity = remainingCapacity <= 0;
 
-  const handleSubmit = (front: string, back: string) => {
-    if (isAtCapacity) return;
+  const handleSubmit = async (front: string, back: string, action: 'save' | 'continue' | 'study') => {
+    if (!canCreateCard()) {
+      setSubmitError(`卡组容量已达上限（${maxCapacity} 张），请先删除卡片后再创建。`);
+      return false;
+    }
 
     setIsSubmitting(true);
+    setSubmitError(null);
     const card = createCard(front, back);
     setIsSubmitting(false);
 
-    if (card) {
-      router.push('/profile');
+    if (!card) {
+      setSubmitError(`保存失败：当前最多支持 ${maxCapacity} 张卡片。你可以先到个人中心删除后继续创建。`);
+      return false;
     }
-  };
 
-  const handleContinue = (front: string, back: string) => {
-    if (isAtCapacity) return;
+    if (action === 'save') {
+      router.push('/profile');
+      return true;
+    }
 
-    setIsSubmitting(true);
-    createCard(front, back);
-    setIsSubmitting(false);
+    if (action === 'study') {
+      // 创建后清理旧会话快照，保证学习入口从当前卡片集合重新初始化。
+      resetSessionState();
+      router.push('/study');
+      return true;
+    }
+
+    return true;
   };
 
   if (!isLoaded) {
@@ -45,7 +58,7 @@ export default function CreatePage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="w-full p-4 flex justify-between items-center max-w-2xl mx-auto">
+      <header className="w-full p-4 sm:p-5 flex justify-between items-center max-w-2xl mx-auto gap-3">
         <h1 className="text-xl font-bold text-gray-800 dark:text-white">创建卡片</h1>
         <Link
           href="/"
@@ -55,47 +68,51 @@ export default function CreatePage() {
         </Link>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 dark:bg-gray-800 dark:border-gray-700 p-6">
-          <div className="flex justify-between items-center mb-6">
+      <main className="max-w-2xl mx-auto px-4 py-6 sm:py-8">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 dark:bg-gray-800 dark:border-gray-700 p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">新建记忆卡片</h2>
             <span className={`text-sm font-medium ${isAtCapacity ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'}`}>
               已使用：{currentCount}/{maxCapacity}
             </span>
           </div>
 
+          {!isAtCapacity && (
+            <p className={`mb-4 rounded-lg px-3 py-2 text-sm ${remainingCapacity <= 2 ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300'}`}>
+              当前还可创建 {remainingCapacity} 张卡片。
+            </p>
+          )}
+
+          {submitError && !isAtCapacity && (
+            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
+              <p>{submitError}</p>
+              <Link href="/profile" className="mt-2 inline-flex font-medium underline underline-offset-2">
+                前往个人中心管理卡片
+              </Link>
+            </div>
+          )}
+
           {isAtCapacity ? (
             <div className="text-center py-8">
-              <p className="text-red-500 mb-4">卡组容量已达上限（{maxCapacity}张），请先删除一些卡片</p>
+              <p className="text-red-500 mb-4">卡组容量已达上限（{maxCapacity}张），请先删除一些卡片后继续创建</p>
               <Link
                 href="/profile"
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="inline-flex px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 查看我的卡片
               </Link>
             </div>
           ) : (
             <>
-              <CardForm onSubmit={handleSubmit} onCancel={() => router.push('/')} isLoading={isSubmitting} />
-
-              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-600">
-                <p className="text-center text-sm text-gray-500 mb-2">保存卡片后可以继续添加更多</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const frontInput = document.getElementById('front') as HTMLTextAreaElement | null;
-                    const backInput = document.getElementById('back') as HTMLTextAreaElement | null;
-                    const front = frontInput?.value || '';
-                    const back = backInput?.value || '';
-                    if (front.trim() && back.trim()) {
-                      handleContinue(front, back);
-                    }
-                  }}
-                  className="w-full px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600 transition-colors"
-                >
-                  保存并继续创建
-                </button>
-              </div>
+              <CardForm
+                onSubmit={handleSubmit}
+                onCancel={() => router.push('/')}
+                isLoading={isSubmitting}
+                disabledActions={{
+                  continue: getRemainingCapacity() <= 0,
+                  study: getRemainingCapacity() <= 0,
+                }}
+              />
             </>
           )}
         </div>
