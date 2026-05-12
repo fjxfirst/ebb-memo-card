@@ -66,7 +66,7 @@ export function useCards() {
       front: normalizedFront,
       back: normalizedBack,
       createdAt: Date.now(),
-      // 新建卡片保持四态中的默认状态，并通过 reviewCount=0 + nextReviewAt=null 标识“新建未学习”。
+      // 新建卡片保持四态中的默认状态，并通过 reviewCount=0 + nextReviewAt=null 标识“未学习”。
       status: INITIAL_NEW_CARD_STATUS,
       nextReviewAt: null,
       reviewCount: 0,

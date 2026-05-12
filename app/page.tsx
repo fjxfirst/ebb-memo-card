@@ -56,29 +56,28 @@ export default function Home() {
         </div>
 
         <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700 w-full mb-8">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">使用教程</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">三步学会使用</h3>
           <ol className="space-y-4 text-gray-600 dark:text-gray-300">
             <li className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm">1</span>
-              <span>点击上方「创建卡片」按钮，开始添加你的第一张卡片</span>
+              <span>创建卡片：点击「创建卡片」，输入问题和答案</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm">2</span>
-              <span>输入卡片正面（问题/提示）和背面（答案/详解）</span>
+              <span>开始学习：点击「开始学习」，看问题想答案</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm">3</span>
-              <span>创建完成后点击「保存并开始学习」，进入学习模式</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm">4</span>
-              <span>查看答案后，根据记忆情况选择「忘记 / 困难 / 良好 / 轻松」</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm">5</span>
-              <span>系统会按最差评级安排下次复习；会话内全部卡片至少一次「轻松」后完成今日学习</span>
+              <span>评价自己：根据回忆程度选择对应按钮</span>
             </li>
           </ol>
+          <div className="mt-6 space-y-2 text-gray-500 dark:text-gray-400 text-sm">
+            <p>完全不会 → 选「忘记」，稍后还会考你</p>
+            <p>勉强想起 → 选「困难」，再练几次</p>
+            <p>顺利答出 → 选「良好」，再过一遍巩固</p>
+            <p>轻松秒答 → 选「轻松」，本轮通过</p>
+          </div>
+          <p className="mt-4 text-blue-600 dark:text-blue-400 font-medium">今天的目标：每张卡片都选一次「轻松」，才算全部掌握</p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4">

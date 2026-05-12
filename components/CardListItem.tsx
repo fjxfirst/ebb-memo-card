@@ -20,7 +20,7 @@ export default function CardListItem({ card, onDelete }: CardListItemProps) {
         : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300';
 
   const reviewText = card.reviewCount === 0 || card.nextReviewAt === null
-    ? '新建未学习'
+    ? '未学习'
     : isDueForReview(card.nextReviewAt)
       ? '今日待复习'
       : `下次复习：${new Date(card.nextReviewAt).toLocaleDateString('zh-CN')}`;
@@ -32,7 +32,7 @@ export default function CardListItem({ card, onDelete }: CardListItemProps) {
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 truncate">{card.back}</p>
         <div className="flex items-center gap-2 mt-2">
           <span className={`text-xs px-2 py-1 rounded-full ${statusColor}`}>
-            {card.reviewCount === 0 ? '新建未学习' : getStatusLabel(card.status)}
+            {card.reviewCount === 0 ? '未学习' : getStatusLabel(card.status)}
           </span>
           <span className="text-xs text-gray-400">
             {new Date(card.createdAt).toLocaleDateString('zh-CN')}
