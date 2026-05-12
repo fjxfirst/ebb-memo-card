@@ -1,138 +1,94 @@
 # Data Model: EBB Memo Card 用户故事1
 
-## Card Entity
+## 1) Card
 
 ```typescript
-enum CardStatus {
-  Pending = 'pending',   // 未学习
-  Forgot = 'forgot',     // 忘记 - 1天后复习
-  Hard = 'hard',         // 困难 - 3天后复习
-  Good = 'good',         // 良好 - 7天后复习
-  Easy = 'easy'          // 简单 - 14天后复习
-}
+type CardStatus = 'forgot' | 'hard' | 'good' | 'easy';
 
 interface Card {
-  id: string
-  front: string
-  back: string
-  createdAt: number
-  status: CardStatus
-  nextReviewAt: number | null
-  reviewCount: number
-  lastReviewedAt: number | null
+  id: string;
+  front: string;
+  back: string;
+  createdAt: number;
+  status: CardStatus;
+  nextReviewAt: number | null;
+  reviewCount: number;
+  lastReviewedAt: number | null;
 }
 ```
 
-## Interval Constants
+说明：
+- `easy` 为代码值，对应 UI 文案“轻松”。
+- 读取历史数据时若出现“简单”语义值，需映射到“轻松”（再落到 `easy` 档位）。
 
-```typescript
-const INTERVALS = {
-  forgot: 1 * 24 * 60 * 60 * 1000,   // 1 day
-  hard: 3 * 24 * 60 * 60 * 1000,     // 3 days
-  good: 7 * 24 * 60 * 60 * 1000,     // 7 days
-  easy: 14 * 24 * 60 * 60 * 1000     // 14 days
-}
-```
-
-## Learning Session State (Legacy v1)
-
-```typescript
-interface LearningState {
-  currentIndex: number   // 当前卡片索引（用于精确恢复）
-  cards: Card[]          // 当前学习的卡片列表
-  isFlipped: boolean     // 卡片是否已翻转
-  sessionStarted: boolean
-}
-```
-
-## Session State (Current v2 Window Session)
+## 2) Study Session State（窗口会话）
 
 ```typescript
 interface SessionState {
-  version: 2
-  isActive: boolean
-  windowSize: number              // 固定窗口长度 m=5（不足时取 n）
-  round: number                   // 当前轮次
-  allSessionCardIds: string[]     // 本次会话涉及的全部卡片
-  pendingIds: string[]            // 尚未进入窗口的待补卡集合
-  activeWindowIds: string[]       // 当前窗口中的卡片队列
-  currentCardIndex: number        // 当前窗口卡片索引
-  roundRatings: Record<string, CardStatus>     // 本轮评级记录
-  cardWorstRatings: Record<string, CardStatus> // 会话期内最差评级聚合
-  easyCardIds: string[]           // 至少一次被评为 easy 的卡片 ID
+  version: 2;
+  isActive: boolean;
+  windowSize: number;                 // m=5, n<5 时 m=n
+  round: number;
+  allSessionCardIds: string[];        // 本次会话涉及全部卡片
+  pendingIds: string[];               // 尚未进入窗口的候选卡
+  activeWindowIds: string[];          // 当前窗口队列
+  currentCardIndex: number;
+  roundRatings: Record<string, CardStatus>;     // 本轮评分
+  cardWorstRatings: Record<string, CardStatus>; // 会话期最差评分
+  easyCardIds: string[];              // 至少一次被评为“轻松”的卡
 }
 ```
 
-### Completion Rule
+## 3) CardGroup / User（单游客）
 
-- 会话仅在 `allSessionCardIds` 中所有卡片均出现在 `easyCardIds` 时完成（FR-022）
-- `roundRatings` 用于轮次结束时重排（忘记 > 困难 > 良好）并移出 easy 卡片
-
-## State Transitions
-
-### Card Lifecycle
-
-```
-[创建卡片]
-    │
-    ▼
-status = 'pending', nextReviewAt = null
-    │
-    ▼ [首次学习选择评级]
-    │
-status = 'forgot' | 'hard' | 'good' | 'easy'
-nextReviewAt = now + INTERVALS[status]
-    │
-    ▼ [下次复习时间到达]
-    │
-从对应状态重新评级
-```
-
-### Rating Actions
-
-| Action | Next Status | Next Review Interval |
-|--------|-------------|---------------------|
-| 点击「忘记」 | Forgot | now + 1 day |
-| 点击「困难」 | Hard | now + 3 days |
-| 点击「良好」 | Good | now + 7 days |
-| 点击「简单」 | Easy | now + 14 days |
-
-### Worst-Rating Aggregation in a Session
-
-同一张卡在单次会话可被多次评分，最终间隔按最差表现决定：
-
-`forgot > hard > good > easy`
-
-## Storage
-
-- **Storage Key**: `cards` (localStorage)
-- **Format**: JSON array of Card objects
-- **Constraints**: Maximum 20 cards per group
-- **Session Storage Key**: `sessionState` (localStorage)
-- **Session Format**: `SessionState` (versioned, current version=2)
-
-## Validation Rules
-
-1. `id`: Non-empty string, UUID format recommended
-2. `front`: Non-empty string, max 1000 characters
-3. `back`: Non-empty string, max 5000 characters
-4. `createdAt`: Valid timestamp (Date.now())
-5. `status`: One of CardStatus enum values
-6. `nextReviewAt`: `null` for pending, valid timestamp otherwise
-7. `reviewCount`: Non-negative integer
-8. `lastReviewedAt`: `null` for never reviewed, valid timestamp otherwise
-
-## Card Group (Optional v2)
-
-For future expansion, a card group concept:
 ```typescript
 interface CardGroup {
-  id: string
-  name: string
-  cardIds: string[]
-  maxCapacity: 20
-  usedCapacity: number
+  id: string;
+  name: string;          // 默认“我的卡组”
+  maxCapacity: 20;
+  cardIds: string[];
+  createdAt: number;
+}
+
+interface User {
+  id: string;
+  name: string;          // 固定“游客”
+  cardGroupId: string;
 }
 ```
 
-**Note**: v1 only supports single default group.
+## 4) 状态流转
+
+### 卡片评级流转
+
+- 初始：`status` 为空学习历史（由创建后首次学习决定）。
+- 评分后：`forgot | hard | good | easy` 四态之一。
+- 间隔替换：
+  - forgot → +1 天
+  - hard → +3 天
+  - good → +7 天
+  - easy（轻松）→ +14 天
+
+### 会话流转
+
+1. 初始化候选集 = 今日待复习 + 新建未学习（各自顺序稳定）  
+2. 装载窗口（最多 5 张）  
+3. 本轮窗口内全部评分后统一重排：忘记 > 困难 > 良好；轻松移出  
+4. 从 `pendingIds` 按原序补入等量新卡  
+5. 当 `allSessionCardIds` 全量进入 `easyCardIds` 时会话完成
+
+## 5) 验证规则
+
+- 卡片正反面：非空字符串；建议 front ≤1000、back ≤5000。
+- 容量：`cardIds.length <= 20`。
+- `status` 仅允许四态代码值（forgot/hard/good/easy）。
+- 时间戳字段必须为有效 number（毫秒）。
+- `SessionState.version` 固定为 2，非 2 版本触发重置/迁移。
+
+## 6) 存储映射（通过 hooks/useStorage.ts + utils/storage.ts）
+
+- `ebb-cards` → `Card[]`
+- `ebb-card-group` → `CardGroup`
+- `ebb-user` → `User`
+- `ebb-study-progress` → `StudyProgress`
+- `ebb-session-state` → `SessionState`

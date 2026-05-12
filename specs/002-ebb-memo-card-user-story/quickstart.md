@@ -1,76 +1,43 @@
-# Quickstart: EBB Memo Card 开发环境
+# Quickstart: EBB Memo Card 用户故事1
 
-## 环境要求
+## 基线与约束
 
-- Node.js 18+
-- npm 或 pnpm
+- 唯一规格基线：`specs/002-ebb-memo-card-user-story/spec.md`
+- 技术栈固定：Next.js 16.2.6、React 19.2.4
+- 分层约束：页面层（app）/ hooks / utils
+- 本地存储：仅通过 `hooks/useStorage.ts` + `utils/storage.ts`
+- 术语：统一“轻松”（兼容历史“简单”）
 
-## 安装步骤
+## 环境准备
 
 ```bash
-# 安装依赖
 npm install
-
-# 启动开发服务器
 npm run dev
 ```
 
-## 项目结构（实际）
+## 建议开发顺序
 
-```
-app/                  # Next.js App Router 页面
-components/           # React 组件
-hooks/                # 自定义 Hooks
-utils/                # 工具函数
-types/                # TypeScript 类型定义
-specs/002-ebb-memo-card-user-story/  # 规格与任务文档
-```
+1. 首页（`app/page.tsx`）：文案与目标说明按 spec 基线实现，明确“每张卡片都选一次‘轻松’，才算完成”。
+2. 创建页（`app/create/page.tsx`）：容量提示与上限拦截（20 张）。
+3. 个人中心（`app/profile/page.tsx`）：游客信息、默认卡组、卡片统计。
+4. 学习页（`app/study/page.tsx`）：窗口会话、评分、中断恢复。
+5. hooks 与 utils：
+   - hooks：`useCards.ts`、`useCardGroup.ts`、`useStudy.ts`、`useStorage.ts`
+   - utils：`ebbinghaus.ts`、`studySession.ts`、`storage.ts`
 
-## 关键文件
+## 关键验收点（摘自 spec）
 
-| 文件 | 说明 |
-|------|------|
-| `types/index.ts` | Card、SessionState 等核心类型 |
-| `hooks/useStorage.ts` | localStorage 封装 Hook |
-| `hooks/useCards.ts` | 卡片 CRUD 与容量限制 |
-| `hooks/useStudy.ts` | 窗口化学习会话状态管理 |
-| `app/page.tsx` | 首页 |
-| `app/study/page.tsx` | 学习页面 |
+- 游客可直接访问首页并进入创建页。
+- 卡片支持创建、继续创建、开始学习。
+- 学习评分四档：忘记/困难/良好/轻松。
+- 会话完成口径：本次涉及全部卡片都至少一次“轻松”。
+- 刷新后从中断位置精确恢复。
+- 响应式断点：<768 / 768-1024 / >1024。
 
-## 常用命令
+## 最小验证命令
 
 ```bash
-npm run dev      # 启动开发服务器
-npm run build    # 生产构建
-npm run lint     # 运行 ESLint
+npm run lint
+npm run build
 ```
 
-## 验证
-
-```bash
-npm run lint     # 推荐的基础校验命令
-```
-
-## 卡片数据结构
-
-```typescript
-interface Card {
-  id: string
-  front: string
-  back: string
-  createdAt: number
-  status: 'pending' | 'forgot' | 'hard' | 'good' | 'easy'
-  nextReviewAt: number | null
-  reviewCount: number
-  lastReviewedAt: number | null
-}
-```
-
-## 复习间隔
-
-| 状态 | 间隔 |
-|------|------|
-| 忘记 | 1 天 |
-| 困难 | 3 天 |
-| 良好 | 7 天 |
-| 简单 | 14 天 |

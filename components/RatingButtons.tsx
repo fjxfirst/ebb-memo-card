@@ -43,7 +43,7 @@ export default function RatingButtons({ onRate, disabled = false }: RatingButton
         className="min-h-24 sm:min-h-0 sm:h-full px-3 sm:px-4 py-3 sm:py-4 bg-green-500 text-white font-medium rounded-xl hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors text-base sm:text-lg"
       >
         <span className="block text-xl sm:text-2xl mb-1">😎</span>
-        <span>简单</span>
+        <span>轻松</span>
         <span className="block text-xs mt-1 opacity-75">14天后复习</span>
       </button>
     </div>

@@ -1,133 +1,43 @@
 # Research: EBB Memo Card 用户故事1
 
-## 1. Next.js 16 App Router 最佳实践
+## 决策 1：规格基线与范围约束
 
-**Decision**: 使用 App Router (app/) 目录结构，页面组件使用 React Server Components (RSC)
+**Decision**: 仅以 `specs/002-ebb-memo-card-user-story/spec.md` 作为规划与设计基线。  
+**Rationale**: 避免多源需求冲突，确保验收口径唯一。  
+**Alternatives considered**: 叠加 page_update 草稿（放弃，因将删除且会引入歧义）。
 
-**Rationale**:
-- Next.js 16 推荐 App Router 作为默认方案
-- 简化数据获取和布局组件
-- 支持流式渲染和 Suspense
+## 决策 2：技术栈与运行边界
 
-**Alternatives considered**:
-- Pages Router (pages/) - 已不推荐，仅用于向后兼容
+**Decision**: 沿用 Next.js 16.2.6 + React 19.2.4 + TypeScript strict 的纯前端实现。  
+**Rationale**: 与现有仓库依赖一致，支持 App Router 与响应式页面需求；单游客模式无需后端。  
+**Alternatives considered**: 增加后端 API（放弃，超出当前用户故事范围）。
 
----
+## 决策 3：分层架构
 
-## 2. localStorage 数据持久化策略
+**Decision**: 严格采用页面层（`app/`）→ hooks 层（`hooks/`）→ utils 层（`utils/`）分层。  
+**Rationale**: 页面负责展示与交互编排；hooks 负责状态与业务流程；utils 负责纯函数和基础设施封装，降低耦合。  
+**Alternatives considered**: 页面直接操作 localStorage（放弃，破坏可维护性与复用性）。
 
-**Decision**: 使用 `localStorage` 直接存储 JSON，结合自定义 Hook `useLocalStorage` 封装
+## 决策 4：本地存储接入模式
 
-**Rationale**:
-- 简单直接，适合单用户场景
-- 避免了 IndexedDB 的复杂性
-- 自定义 Hook 可以统一处理序列化/反序列化和错误处理
+**Decision**: localStorage 访问统一走 `hooks/useStorage.ts` + `utils/storage.ts`。  
+**Rationale**: 统一键管理、序列化/反序列化与 SSR 安全判断，避免重复与不一致。  
+**Alternatives considered**: 各功能 Hook 自行读写 localStorage（放弃，容易产生键名和容错不一致）。
 
-**Implementation Pattern**:
-```typescript
-// 使用 useLocalStorage hook 管理卡片数据
-const [cards, setCards] = useLocalStorage<Card[]>('cards', [])
-```
+## 决策 5：评级术语与兼容映射
 
-**Alternatives considered**:
-- IndexedDB - 过于复杂，不需要事务支持
-- 第三方库 (zustand/persist) - 增加依赖，简单场景不需要
+**Decision**: 用户可见术语统一使用“轻松”；历史“简单”值在读取时映射为“轻松”，后续写入只使用“轻松”语义对应档位。  
+**Rationale**: 满足 FR-024 与澄清结论，保证历史数据无损兼容。  
+**Alternatives considered**: 同时展示“简单/轻松”（放弃，会造成认知分裂）。
 
----
+## 决策 6：学习会话算法口径
 
-## 3. React 状态管理方案
+**Decision**: 采用固定窗口 m=5（n<5 时 m=n），每轮全量评分后按“忘记>困难>良好”重排，标记“轻松”的卡移出并按原顺序补入新卡；会话完成条件为“会话涉及全部卡片至少一次轻松”。  
+**Rationale**: 直接对应 FR-020/021/022/023，且与“今日学习完成”文案一致。  
+**Alternatives considered**: 每次评分即时重排（放弃，不符合“按轮重排”约束）。
 
-**Decision**: 使用 `useState` + `useReducer` 组合，不引入全局状态管理库
+## 决策 7：验证策略
 
-**Rationale**:
-- 单游客场景，状态复杂度有限
-- `useReducer` 适合管理卡片学习的复杂状态流转（评级、进度）
-- 避免引入 Redux/Zustand 等额外依赖
-
-**State Structure**:
-```typescript
-interface LearningState {
-  currentIndex: number      // 当前卡片索引
-  cards: Card[]            // 卡片列表
-  isFlipped: boolean       // 是否已翻转
-  sessionStarted: boolean  // 会话是否已开始
-}
-```
-
-**Alternatives considered**:
-- Context API - 适合跨组件共享，但不是所有状态都需要全局
-- Zustand/Jotai - 增加依赖，简单场景过度设计
-
----
-
-## 4. 艾宾浩斯间隔算法实现
-
-**Decision**: 固定间隔表，替换策略（第一版）
-
-**Interval Map**:
-| Status | Interval (ms) | Label |
-|--------|--------------|-------|
-| forgot | 1 day | 忘记 |
-| hard | 3 days | 困难 |
-| good | 7 days | 良好 |
-| easy | 14 days | 简单 |
-
-**Algorithm**:
-```typescript
-const INTERVALS = {
-  forgot: 1 * 24 * 60 * 60 * 1000,
-  hard: 3 * 24 * 60 * 60 * 1000,
-  good: 7 * 24 * 60 * 60 * 1000,
-  easy: 14 * 24 * 60 * 60 * 1000
-}
-
-function calculateNextReview(status: ReviewStatus): number {
-  return Date.now() + INTERVALS[status]
-}
-```
-
----
-
-## 5. TypeScript 类型定义
-
-**Decision**: 统一使用英文标识符，遵循 Constitution 第七条
-
-```typescript
-enum CardStatus {
-  Pending = 'pending',   // 未学习
-  Forgot = 'forgot',     // 忘记
-  Hard = 'hard',         // 困难
-  Good = 'good',         // 良好
-  Easy = 'easy'          // 简单
-}
-
-interface Card {
-  id: string
-  front: string
-  back: string
-  createdAt: number
-  status: CardStatus
-  nextReviewAt: number | null
-  reviewCount: number
-  lastReviewedAt: number | null
-}
-```
-
----
-
-## 6. 响应式布局实现
-
-**Decision**: 使用 Tailwind CSS 响应式断点
-
-**Breakpoints** (来自 Clarifications):
-- smartphone: <768px
-- tablet: 768px-1024px
-- desktop: >1024px
-
-**Implementation**: Tailwind 默认断点前缀 `sm:`, `md:`, `lg:`
-
----
-
-## Research Summary
-
-所有技术决策已确认，无 NEEDS CLARIFICATION 项。项目使用 Next.js 16 App Router + TypeScript + localStorage，适合单游客前端应用场景。
+**Decision**: 以 ESLint + 基于 spec 验收场景的手工测试作为本阶段验证方式。  
+**Rationale**: 仓库当前无成熟自动化测试基建，先保证需求一致性与可交付性。  
+**Alternatives considered**: 立即补齐 E2E/单测全覆盖（放弃，本阶段成本高且不阻塞计划输出）。
