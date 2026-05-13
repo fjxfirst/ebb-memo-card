@@ -52,7 +52,7 @@ export function getStatusLabel(status: CardStatus): string {
     forgot: '忘记',
     hard: '困难',
     good: '良好',
-    easy: '简单',
+    easy: '轻松'
   };
   return labels[status];
 }

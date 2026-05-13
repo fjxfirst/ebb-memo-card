@@ -78,13 +78,13 @@ export default function CreatePage() {
           </div>
 
           {!isAtCapacity && (
-            <p className={`mb-4 rounded-lg px-3 py-2 text-sm ${remainingCapacity <= 2 ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300'}`}>
+            <p className={`mb-4 rounded-md px-3 py-2 text-sm ${remainingCapacity <= 2 ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300'}`}>
               当前还可创建 {remainingCapacity} 张卡片。
             </p>
           )}
 
           {submitError && !isAtCapacity && (
-            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
+            <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
               <p>{submitError}</p>
               <Link href="/profile" className="mt-2 inline-flex font-medium underline underline-offset-2">
                 前往个人中心管理卡片
@@ -97,7 +97,7 @@ export default function CreatePage() {
               <p className="text-red-500 mb-4">卡组容量已达上限（{maxCapacity}张），请先删除一些卡片后继续创建</p>
               <Link
                 href="/profile"
-                className="inline-flex px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="inline-flex px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
               >
                 查看我的卡片
               </Link>

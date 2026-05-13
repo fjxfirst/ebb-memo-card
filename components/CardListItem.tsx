@@ -26,18 +26,18 @@ export default function CardListItem({ card, onDelete }: CardListItemProps) {
       : `下次复习：${new Date(card.nextReviewAt).toLocaleDateString('zh-CN')}`;
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex justify-between items-start gap-4">
+    <div className="bg-white dark:bg-gray-800 rounded-md border border-gray-200 dark:border-gray-700 p-4 flex justify-between items-start gap-4">
       <div className="flex-1 min-w-0">
         <p className="text-gray-900 dark:text-white font-medium truncate">{card.front}</p>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 truncate">{card.back}</p>
-        <div className="flex items-center gap-2 mt-2">
-          <span className={`text-xs px-2 py-1 rounded-full ${statusColor}`}>
+        <div className="mt-2 space-y-1">
+          <span className={`inline-flex text-xs px-2 py-1 rounded-full shrink-0 whitespace-nowrap ${statusColor}`}>
             {card.reviewCount === 0 ? '未学习' : getStatusLabel(card.status)}
           </span>
-          <span className="text-xs text-gray-400">
-            {new Date(card.createdAt).toLocaleDateString('zh-CN')}
-          </span>
-          <span className="text-xs text-gray-400">{reviewText}</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-xs text-gray-400">
+            <span>创建于：{new Date(card.createdAt).toLocaleDateString('zh-CN')}</span>
+            <span>{reviewText}</span>
+          </div>
         </div>
       </div>
       <button

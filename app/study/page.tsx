@@ -64,7 +64,7 @@ export default function StudyPage() {
           <p className="text-gray-500 dark:text-gray-400 mb-6">暂无待学习卡片，创建一个开始吧</p>
           <Link
             href="/create"
-            className="px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700"
+            className="px-6 py-3 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700"
           >
             创建卡片
           </Link>
@@ -83,13 +83,13 @@ export default function StudyPage() {
           <div className="flex gap-4 justify-center">
             <Link
               href="/profile"
-              className="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
+              className="px-6 py-3 border border-gray-300 rounded-md hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
             >
               查看卡片
             </Link>
             <Link
               href="/create"
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700"
             >
               创建更多
             </Link>

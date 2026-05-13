@@ -32,3 +32,14 @@ For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
 docs: specs/002-ebb-memo-card-user-story/plan.md
 <!-- SPECKIT END -->
+## 行为约束
+
+**禁止操作：**
+- 禁止在完成任务后自动运行 `npm run lint`
+- 禁止运行 `npx eslint` 或任何 lint 相关命令
+- 除非用户明确要求，否则不要执行任何代码检查命令
+
+**只做这些：**
+- 直接修改代码文件
+- 描述修改内容即可
+- 让用户在 IDE 中自行运行 lint

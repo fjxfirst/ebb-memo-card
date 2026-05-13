@@ -61,7 +61,7 @@ export default function CardForm({ onSubmit, onCancel, isLoading = false, disabl
           value={front}
           onChange={(e) => setFront(e.target.value)}
           placeholder="输入问题或提示文字..."
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white resize-none"
+          className="w-full px-4 py-3 border border-gray-300 rounded-md outline-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white resize-none"
           rows={4}
           maxLength={1000}
         />
@@ -78,7 +78,7 @@ export default function CardForm({ onSubmit, onCancel, isLoading = false, disabl
           value={back}
           onChange={(e) => setBack(e.target.value)}
           placeholder="输入答案或详细解释..."
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-600 dark:text-white resize-none"
+          className="w-full px-4 py-3 border border-gray-300 rounded-md outline-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white resize-none"
           rows={6}
           maxLength={2000}
         />
@@ -91,7 +91,7 @@ export default function CardForm({ onSubmit, onCancel, isLoading = false, disabl
           type="submit"
           onClick={() => setAction('save')}
           disabled={isActionDisabled('save')}
-          className="flex-1 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+          className="flex-1 px-6 py-3 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
         >
           {isLoading && action === 'save' ? '保存中...' : '保存并返回卡片列表'}
         </button>
@@ -99,7 +99,7 @@ export default function CardForm({ onSubmit, onCancel, isLoading = false, disabl
           type="submit"
           onClick={() => setAction('continue')}
           disabled={isActionDisabled('continue')}
-          className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-100 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 transition-colors"
+          className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-100 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 transition-colors"
         >
           {isLoading && action === 'continue' ? '保存中...' : '保存并继续创建'}
         </button>
@@ -107,7 +107,7 @@ export default function CardForm({ onSubmit, onCancel, isLoading = false, disabl
           type="submit"
           onClick={() => setAction('study')}
           disabled={isActionDisabled('study')}
-          className="flex-1 px-6 py-3 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+          className="flex-1 px-6 py-3 bg-green-600 text-white font-medium rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
         >
           {isLoading && action === 'study' ? '保存中...' : '保存并开始学习'}
         </button>
@@ -115,7 +115,7 @@ export default function CardForm({ onSubmit, onCancel, isLoading = false, disabl
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 transition-colors"
+            className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 transition-colors"
           >
             取消
           </button>
