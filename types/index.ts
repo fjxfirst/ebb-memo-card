@@ -32,6 +32,11 @@ export interface StudyProgress {
   totalCount: number;
 }
 
+export interface CompletedStats {
+  easyCount: number;
+  total: number;
+}
+
 export interface SessionState {
   version: 2;
   isActive: boolean;
@@ -44,6 +49,7 @@ export interface SessionState {
   roundRatings: Record<string, CardStatus>;
   cardWorstRatings: Record<string, CardStatus>;
   easyCardIds: string[];
+  completedStats?: CompletedStats;
 }
 
 export interface StorageData {

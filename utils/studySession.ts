@@ -15,6 +15,7 @@ export const EMPTY_SESSION_STATE: SessionState = {
   roundRatings: {},
   cardWorstRatings: {},
   easyCardIds: [],
+  completedStats: undefined,
 };
 
 export function createSessionState(sessionCardIds: string[]): SessionState {

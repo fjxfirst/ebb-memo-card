@@ -1,29 +1,60 @@
 'use client';
 
+import { useEffect, useMemo, useRef, useState } from 'react';
+
 interface ProgressProps {
-  current: number;
   total: number;
-  round: number;
-  windowSize: number;
   easyCount: number;
 }
 
-export default function Progress({ current, total, round, windowSize, easyCount }: ProgressProps) {
+export default function Progress({ total, easyCount }: ProgressProps) {
+  const [barWidth, setBarWidth] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  const mastered = Math.min(Math.max(easyCount, 0), total);
+  const pending = Math.max(total - mastered, 0);
+  const masteredRatio = total > 0 ? mastered / total : 0;
+
+  const masteredLabel = useMemo(() => `已掌握 ${mastered}`, [mastered]);
+  const pendingLabel = useMemo(() => `待学习 ${pending}`, [pending]);
+
+  useEffect(() => {
+    if (!barRef.current) return;
+
+    const updateWidth = () => setBarWidth(barRef.current?.clientWidth ?? 0);
+    updateWidth();
+
+    const resizeObserver = new ResizeObserver(updateWidth);
+    resizeObserver.observe(barRef.current);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  // 通过段宽近似判断文案是否能完整展示，避免挤压导致视觉噪音。
+  const canShowMasteredLabel = mastered > 0 && barWidth * masteredRatio >= masteredLabel.length * 14;
+  const canShowPendingLabel = pending > 0 && barWidth * (1 - masteredRatio) >= pendingLabel.length * 14;
+
   return (
     <div className="w-full max-w-lg mx-auto">
-      <div className="flex justify-between items-center mb-2">
-        <span className="text-gray-600 dark:text-gray-400">
-          第 {current} 张，共 {total} 张（第 {round} 轮）
-        </span>
-        <span className="text-green-600 dark:text-green-400 font-medium">
-          窗口 {windowSize} · 已轻松 {easyCount}
-        </span>
-      </div>
-      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+      <div
+        ref={barRef}
+        className="w-full bg-blue-100 dark:bg-blue-950 rounded-full h-8 flex overflow-hidden"
+        aria-label={`学习进度：已掌握 ${mastered}，待学习 ${pending}`}
+      >
         <div
-          className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-          style={{ width: `${total > 0 ? (current / total) * 100 : 0}%` }}
-        />
+          className="bg-blue-600 text-white text-xs sm:text-sm font-medium flex items-center justify-center transition-[width] duration-300"
+          style={{ width: `${masteredRatio * 100}%` }}
+        >
+          {canShowMasteredLabel ? masteredLabel : null}
+        </div>
+        <div
+          className="text-blue-700 dark:text-blue-200 text-xs sm:text-sm font-medium flex items-center justify-center"
+          style={{ width: `${(1 - masteredRatio) * 100}%` }}
+        >
+          {canShowPendingLabel ? pendingLabel : null}
+        </div>
       </div>
     </div>
   );

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "艾宾浩斯记忆卡片",
-  description: "艾宾浩斯记忆卡片 - 科学记忆，从未如此简单",
+  title: "EBB Memo - 艾宾浩斯记忆卡片",
+  description: "基于艾宾浩斯遗忘曲线的智能记忆卡片工具，科学安排复习计划，让记忆更高效。",
 };
 
 export default function RootLayout({
@@ -24,10 +24,10 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang="zh-CN"
+      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

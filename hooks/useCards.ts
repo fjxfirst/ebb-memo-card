@@ -87,19 +87,27 @@ export function useCards() {
     setCards(cards.filter(card => card.id !== id));
   }, [cards, setCards]);
 
-  const applySessionRating = useCallback((id: string, status: CardStatus, ratedAt = Date.now()) => {
-    setCards(cards.map(card =>
-      card.id === id
-        ? {
-            ...card,
-            status,
-            reviewCount: card.reviewCount + 1,
-            lastReviewedAt: ratedAt,
-            nextReviewAt: calculateNextReviewTime(status, ratedAt),
-          }
-        : card
-    ));
+  const applySessionRatings = useCallback((ratings: Record<string, CardStatus>, ratedAt = Date.now()) => {
+    const ratingMap = new Map(Object.entries(ratings));
+    if (ratingMap.size === 0) return;
+
+    setCards(cards.map(card => {
+      const status = ratingMap.get(card.id);
+      if (!status) return card;
+
+      return {
+        ...card,
+        status,
+        reviewCount: card.reviewCount + 1,
+        lastReviewedAt: ratedAt,
+        nextReviewAt: calculateNextReviewTime(status, ratedAt),
+      };
+    }));
   }, [cards, setCards]);
+
+  const applySessionRating = useCallback((id: string, status: CardStatus, ratedAt = Date.now()) => {
+    applySessionRatings({ [id]: status }, ratedAt);
+  }, [applySessionRatings]);
 
   const rateCard = useCallback((id: string, status: CardStatus) => {
     applySessionRating(id, status);
@@ -125,6 +133,7 @@ export function useCards() {
     deleteCard,
     rateCard,
     applySessionRating,
+    applySessionRatings,
     getCard,
     getCardsCount,
     getRemainingCapacity,

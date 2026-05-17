@@ -1,122 +1,161 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
+import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import CardForm from '@/components/CardForm';
+import { PlusCircle, BookOpen, AlertCircle } from 'lucide-react';
+import Layout from '@/components/Layout';
+import Toast, { ToastMessage } from '@/components/Toast';
 import { useCards } from '@/hooks/useCards';
 import { resetSessionState } from '@/utils/storage';
 
+const MAX_CARDS = 20;
+
 export default function CreatePage() {
   const router = useRouter();
-  const { createCard, getCardsCount, getRemainingCapacity, canCreateCard, maxCapacity, isLoaded } = useCards();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const { createCard, getCardsCount, canCreateCard, maxCapacity, isLoaded } = useCards();
+  const [front, setFront] = useState('');
+  const [back, setBack] = useState('');
+  const [message, setMessage] = useState<ToastMessage | null>(null);
 
-  const currentCount = isLoaded ? getCardsCount() : 0;
-  const remainingCapacity = maxCapacity - currentCount;
-  const isAtCapacity = remainingCapacity <= 0;
+  const usedCount = isLoaded ? getCardsCount() : 0;
+  const remaining = MAX_CARDS - usedCount;
+  const isFull = usedCount >= MAX_CARDS;
 
-  const handleSubmit = async (front: string, back: string, action: 'save' | 'continue' | 'study') => {
+  const clearMessage = useCallback(() => setMessage(null), []);
+
+  function showMsg(type: 'success' | 'error', text: string) {
+    setMessage({ type, text });
+  }
+
+  function handleCreateCard(): boolean {
+    if (!front.trim() || !back.trim()) {
+      showMsg('error', '请填写正面和背面内容');
+      return false;
+    }
     if (!canCreateCard()) {
-      setSubmitError(`卡组容量已达上限（${maxCapacity} 张），请先删除卡片后再创建。`);
+      showMsg('error', `卡组容量已达上限（${maxCapacity}张），请先删除一些卡片`);
       return false;
     }
-
-    setIsSubmitting(true);
-    setSubmitError(null);
-    const card = createCard(front, back);
-    setIsSubmitting(false);
-
+    const card = createCard(front.trim(), back.trim());
     if (!card) {
-      setSubmitError(`保存失败：当前最多支持 ${maxCapacity} 张卡片。你可以先到个人中心删除后继续创建。`);
+      showMsg('error', `保存失败：当前最多支持 ${maxCapacity} 张卡片。`);
       return false;
     }
+    return true;
+  }
 
-    if (action === 'save') {
-      router.push('/profile');
-      return true;
+  function handleContinue() {
+    if (handleCreateCard()) {
+      setFront('');
+      setBack('');
+      showMsg('success', '卡片已保存！继续创建下一张。');
     }
+  }
 
-    if (action === 'study') {
-      // 创建后清理旧会话快照，保证学习入口从当前卡片集合重新初始化。
+  function handleStudy() {
+    if (handleCreateCard()) {
       resetSessionState();
       router.push('/study');
-      return true;
     }
-
-    return true;
-  };
+  }
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-500">加载中...</p>
-      </div>
+      <Layout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <p className="text-gray-500">加载中...</p>
+        </div>
+      </Layout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="w-full p-4 sm:p-5 flex justify-between items-center max-w-2xl mx-auto gap-3">
-        <h1 className="text-xl font-bold text-gray-800 dark:text-white">创建卡片</h1>
-        <Link
-          href="/"
-          className="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white"
-        >
-          返回首页
-        </Link>
-      </header>
+    <Layout>
+      <div className="max-w-2xl mx-auto space-y-6">
+        <div>
+          <h1 className="text-gray-900 text-xl font-medium">新建记忆卡片</h1>
+          <p className="text-gray-500 text-sm mt-1">正面写问题或提示，背面写答案或详解</p>
+        </div>
 
-      <main className="max-w-2xl mx-auto px-4 py-6 sm:py-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 dark:bg-gray-800 dark:border-gray-700 p-4 sm:p-6">
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">新建记忆卡片</h2>
-            <span className={`text-sm font-medium ${isAtCapacity ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'}`}>
-              已使用：{currentCount}/{maxCapacity}
+        {/* Capacity bar */}
+        <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-gray-500">卡组容量</span>
+            <span className={`text-sm font-medium ${isFull ? 'text-red-500' : 'text-gray-700'}`}>
+              已使用：{usedCount}/{MAX_CARDS}
             </span>
           </div>
-
-          {!isAtCapacity && (
-            <p className={`mb-4 rounded-md px-3 py-2 text-sm ${remainingCapacity <= 2 ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300'}`}>
-              当前还可创建 {remainingCapacity} 张卡片。
+          <div className="w-full bg-gray-100 rounded-full h-2">
+            <div
+              className={`h-2 rounded-full transition-all ${isFull ? 'bg-red-500' : 'bg-indigo-500'}`}
+              style={{ width: `${(usedCount / MAX_CARDS) * 100}%` }}
+            />
+          </div>
+          {isFull && (
+            <p className="text-red-500 text-sm mt-2 flex items-center gap-1">
+              <AlertCircle className="w-4 h-4" />
+              卡组已满，请先在"我的"页面删除一些卡片
             </p>
           )}
-
-          {submitError && !isAtCapacity && (
-            <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
-              <p>{submitError}</p>
-              <Link href="/profile" className="mt-2 inline-flex font-medium underline underline-offset-2">
-                前往个人中心管理卡片
-              </Link>
-            </div>
-          )}
-
-          {isAtCapacity ? (
-            <div className="text-center py-8">
-              <p className="text-red-500 mb-4">卡组容量已达上限（{maxCapacity}张），请先删除一些卡片后继续创建</p>
-              <Link
-                href="/profile"
-                className="inline-flex px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-              >
-                查看我的卡片
-              </Link>
-            </div>
-          ) : (
-            <>
-              <CardForm
-                onSubmit={handleSubmit}
-                onCancel={() => router.push('/')}
-                isLoading={isSubmitting}
-                disabledActions={{
-                  continue: getRemainingCapacity() <= 0,
-                  study: getRemainingCapacity() <= 0,
-                }}
-              />
-            </>
-          )}
         </div>
-      </main>
-    </div>
+
+        {/* Toast notification */}
+        <Toast message={message} onClose={clearMessage} />
+
+        {/* Form */}
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <label className="block text-gray-700 mb-2 font-medium">
+              正面（问题 / 提示）
+            </label>
+            <textarea
+              className="w-full min-h-[120px] p-3 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-gray-800 placeholder:text-gray-400"
+              placeholder="例如：什么是艾宾浩斯遗忘曲线？"
+              value={front}
+              onChange={(e) => setFront(e.target.value)}
+              disabled={isFull}
+            />
+          </div>
+
+          <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <label className="block text-gray-700 mb-2 font-medium">
+              背面（答案 / 详解）
+            </label>
+            <textarea
+              className="w-full min-h-[120px] p-3 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-gray-800 placeholder:text-gray-400"
+              placeholder="例如：描述记忆随时间流逝而减退的规律，由德国心理学家赫尔曼·艾宾浩斯提出。"
+              value={back}
+              onChange={(e) => setBack(e.target.value)}
+              disabled={isFull}
+            />
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={handleContinue}
+            disabled={isFull}
+            className="flex-1 flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 px-6 py-3 rounded-xl hover:bg-indigo-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <PlusCircle className="w-5 h-5" />
+            保存
+          </button>
+          <button
+            onClick={handleStudy}
+            disabled={isFull}
+            className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-xl hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <BookOpen className="w-5 h-5" />
+            开始学习
+          </button>
+        </div>
+
+        {/* Tip */}
+        <p className="text-center text-gray-400 text-sm">
+          创建后可在「我的」页面管理所有卡片
+        </p>
+      </div>
+    </Layout>
   );
 }

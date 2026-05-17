@@ -3,26 +3,56 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import StudyCard from '@/components/StudyCard';
-import RatingButtons from '@/components/RatingButtons';
-import Progress from '@/components/Progress';
+import { RotateCcw, Home, PlusCircle, Trophy, ArrowRight } from 'lucide-react';
+import Layout from '@/components/Layout';
 import { useStudy } from '@/hooks/useStudy';
 import { useCards } from '@/hooks/useCards';
 import { CardStatus } from '@/types';
 
+type Rating = 'forgot' | 'hard' | 'good' | 'easy';
+
+const RATING_CONFIG: {
+  label: string;
+  value: Rating;
+  status: CardStatus;
+  days: string;
+  bg: string;
+  hover: string;
+  text: string;
+}[] = [
+    { label: '忘记', value: 'forgot', status: 'forgot', days: '1天后', bg: 'bg-red-500', hover: 'hover:bg-red-600', text: 'text-white' },
+    { label: '困难', value: 'hard', status: 'hard', days: '3天后', bg: 'bg-orange-400', hover: 'hover:bg-orange-500', text: 'text-white' },
+    { label: '良好', value: 'good', status: 'good', days: '7天后', bg: 'bg-blue-500', hover: 'hover:bg-blue-600', text: 'text-white' },
+    { label: '轻松', value: 'easy', status: 'easy', days: '14天后', bg: 'bg-green-500', hover: 'hover:bg-green-600', text: 'text-white' },
+  ];
+
 export default function StudyPage() {
   const router = useRouter();
-  const { getCurrentCard, startSession, handleRate, endSession, getProgress, isStudying, isLoaded, isSessionComplete } = useStudy();
+  const { getCurrentCard, startSession, handleRate, endSession, getProgress, isStudying, isLoaded, isSessionComplete, getDueCardIds, sessionState } = useStudy();
   const { cards, isLoaded: cardsLoaded } = useCards();
   const [isFlipped, setIsFlipped] = useState(false);
+  const [animating, setAnimating] = useState(false);
 
   const currentCard = getCurrentCard();
   const progress = getProgress();
+
   useEffect(() => {
-    if (cardsLoaded && cards.length > 0) {
-      startSession();
+    if (!cardsLoaded || cards.length === 0) return;
+    
+    // 如果会话已完成（显示完成页面），不自动重新开始
+    if (sessionState.completedStats) return;
+    
+    // 检测是否有新卡片添加：比较当前可学习卡片数量与会话中卡片数量
+    const currentDueIds = getDueCardIds();
+    const sessionCardCount = sessionState.allSessionCardIds.length;
+    
+    // 如果有新卡片添加，强制重新开始会话
+    if (sessionState.isActive && currentDueIds.length > sessionCardCount) {
+      startSession(true);
+    } else {
+      startSession(false);
     }
-  }, [cardsLoaded, cards.length, startSession]);
+  }, [cardsLoaded, cards.length, startSession, getDueCardIds, sessionState]);
 
   const prevCardIdRef = useRef<string | undefined>(undefined);
 
@@ -34,119 +64,212 @@ export default function StudyPage() {
   }, [currentCard?.id]);
 
   const handleFlip = () => {
+    if (animating) return;
     setIsFlipped(true);
   };
 
   const onRate = (status: CardStatus) => {
-    if (currentCard) {
-      handleRate(currentCard.id, status);
+    if (!currentCard || animating) return;
+    setAnimating(true);
+    handleRate(currentCard.id, status);
+    setTimeout(() => {
       setIsFlipped(false);
-    }
+      setAnimating(false);
+    }, 200);
   };
 
-  const handleExit = () => {
-    endSession();
-    router.push('/profile');
+  const handleRestart = () => {
+    startSession(true);  // 强制重新开始
+    setIsFlipped(false);
   };
 
   if (!isLoaded || !cardsLoaded) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-500">加载中...</p>
-      </div>
+      <Layout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <p className="text-gray-500">加载中...</p>
+        </div>
+      </Layout>
     );
   }
 
+  // No cards at all
   if (cards.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-gray-500 dark:text-gray-400 mb-6">暂无待学习卡片，创建一个开始吧</p>
+      <Layout>
+        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-4 px-4">
+          <div className="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center">
+            <PlusCircle className="w-10 h-10 text-indigo-400" />
+          </div>
+          <h2 className="text-gray-800 text-lg font-medium">暂无待学习卡片</h2>
+          <p className="text-gray-500">创建一些卡片，开始你的学习之旅吧！</p>
           <Link
             href="/create"
-            className="px-6 py-3 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700"
+            className="inline-flex items-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-xl hover:bg-indigo-700 transition-colors"
           >
+            <PlusCircle className="w-5 h-5" />
             创建卡片
           </Link>
         </div>
-      </div>
+      </Layout>
     );
   }
 
-  if (!isStudying || !currentCard) {
+  // Session completed
+  if (!isStudying || !currentCard || isSessionComplete()) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-gray-500 dark:text-gray-400 mb-6">
-            {isSessionComplete() ? '今日学习完成！' : '当前没有可继续的学习卡片'}
-          </p>
-          <div className="flex gap-4 justify-center">
+      <Layout>
+        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6 px-4">
+          <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center">
+            <Trophy className="w-12 h-12 text-green-500" />
+          </div>
+          <div>
+            <h2 className="text-gray-800 mb-2 text-lg font-medium">今日学习完成！</h2>
+            <p className="text-gray-500">太棒了！本次会话中的所有卡片都已掌握。</p>
+          </div>
+          <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm w-full max-w-sm">
+            <div className="flex justify-around">
+              <div className="text-center">
+                <div className="text-2xl text-indigo-600 font-bold">
+                  {progress.easyCount}
+                </div>
+                <div className="text-xs text-gray-400 mt-1">已掌握</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl text-green-600 font-bold">
+                  {progress.total}
+                </div>
+                <div className="text-xs text-gray-400 mt-1">本次总计</div>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
             <Link
-              href="/profile"
-              className="px-6 py-3 border border-gray-300 rounded-md hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
+              href="/"
+              className="flex-1 flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-600 px-5 py-3 rounded-xl hover:bg-gray-50 transition-colors"
             >
-              查看卡片
+              <Home className="w-4 h-4" />
+              返回首页
             </Link>
-            <Link
-              href="/create"
-              className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+            <button
+              onClick={handleRestart}
+              className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-5 py-3 rounded-xl hover:bg-indigo-700 transition-colors"
             >
-              创建更多
-            </Link>
+              <RotateCcw className="w-4 h-4" />
+              再学一次
+            </button>
           </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
+  // Active study
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="w-full p-4 sm:p-5 flex justify-between items-center max-w-2xl mx-auto gap-3">
-        <button
-          onClick={handleExit}
-          className="min-h-11 px-2 text-sm sm:text-base text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white"
-        >
-          退出学习
-        </button>
-        <h1 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-white">学习模式</h1>
-        <div className="w-10 sm:w-16" />
-      </header>
-
-      <main className="max-w-2xl mx-auto px-4 py-5 sm:py-8">
-        <Progress
-          current={progress.current}
-          total={progress.total}
-          round={progress.round}
-          windowSize={progress.windowSize}
-          easyCount={progress.easyCount}
-        />
-
-        <div className="my-6 sm:my-10 lg:my-12">
-          <StudyCard
-            card={currentCard}
-            isFlipped={isFlipped}
-            onFlip={handleFlip}
-          />
+    <Layout>
+      <div className="max-w-2xl mx-auto space-y-6">
+        {/* Progress */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-gray-500">
+              学习进度
+            </span>
+            <span className="text-gray-500">
+              已掌握 {progress.easyCount}/{progress.total}
+            </span>
+          </div>
+          <div className="w-full bg-gray-100 rounded-full h-2">
+            <div
+              className="h-2 rounded-full bg-green-500 transition-all duration-500"
+              style={{ width: `${(progress.easyCount / progress.total) * 100}%` }}
+            />
+          </div>
         </div>
 
-        {isFlipped && (
-          <div className="mt-6 sm:mt-8">
-            <p className="text-center text-gray-600 dark:text-gray-400 mb-4">
-              根据你的记忆情况选择评级
-            </p>
-            <RatingButtons onRate={onRate} disabled={!isFlipped} />
-          </div>
-        )}
+        {/* Card */}
+        <div
+          className="relative"
+          style={{ perspective: '1000px', height: '320px' }}
+        >
+          <div
+            style={{
+              transformStyle: 'preserve-3d',
+              transition: 'transform 0.5s',
+              transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+              position: 'relative',
+              width: '100%',
+              height: '320px',
+            }}
+          >
+            {/* Front */}
+            <div
+              style={{
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden',
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+              }}
+              className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 flex flex-col"
+            >
+              <div className="text-xs text-indigo-400 mb-4 uppercase tracking-wider text-center flex-shrink-0">正面 · 问题</div>
+              <div className="flex-1 overflow-y-auto min-h-0 flex items-center justify-center">
+                <p className="text-gray-900 text-center whitespace-pre-wrap text-lg leading-relaxed break-words">
+                  {currentCard.front}
+                </p>
+              </div>
+            </div>
 
-        {!isFlipped && (
+            {/* Back */}
+            <div
+              style={{
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden',
+                transform: 'rotateY(180deg)',
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+              }}
+              className="bg-indigo-50 rounded-2xl border border-indigo-100 shadow-sm p-8 flex flex-col"
+            >
+              <div className="text-xs text-indigo-400 mb-4 uppercase tracking-wider text-center flex-shrink-0">背面 · 答案</div>
+              <div className="flex-1 overflow-y-auto min-h-0">
+                <p className="text-gray-900 text-center whitespace-pre-wrap text-lg leading-relaxed break-words">
+                  {currentCard.back}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Action area */}
+        {!isFlipped ? (
           <button
             onClick={handleFlip}
-            className="w-full max-w-lg mx-auto block min-h-12 px-6 py-3 sm:py-4 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-colors text-base sm:text-lg"
+            className="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white py-4 rounded-2xl hover:bg-indigo-700 transition-colors"
           >
+            <ArrowRight className="w-5 h-5" />
             显示答案
           </button>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-center text-sm text-gray-500">根据你的记忆效果评级</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {RATING_CONFIG.map(({ label, status, days, bg, hover, text }) => (
+                <button
+                  key={label}
+                  onClick={() => onRate(status)}
+                  disabled={animating}
+                  className={`flex flex-col items-center gap-1 py-3 px-2 rounded-2xl ${bg} ${hover} ${text} transition-colors disabled:opacity-50`}
+                >
+                  <span className="font-semibold">{label}</span>
+                  <span className="text-xs opacity-80">{days}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         )}
-      </main>
-    </div>
+      </div>
+    </Layout>
   );
 }

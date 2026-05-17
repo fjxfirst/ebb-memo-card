@@ -17,7 +17,7 @@ import {
 } from '@/utils/studySession';
 
 export function useStudy() {
-  const { cards, applySessionRating, isLoaded: cardsLoaded } = useCards();
+  const { cards, applySessionRatings, isLoaded: cardsLoaded } = useCards();
   const { value: sessionState, setValue: setSessionState, isLoaded: sessionLoaded } = useStorage<SessionState>(
     StorageKeys.SESSION_STATE,
     EMPTY_SESSION_STATE
@@ -38,8 +38,9 @@ export function useStudy() {
     }
   }, [sessionLoaded, sessionState, setSessionState]);
 
-  const startSession = useCallback(() => {
-    if (sessionState.isActive && sessionState.activeWindowIds.length > 0) {
+  const startSession = useCallback((forceRestart = false) => {
+    // 如果已有活跃会话且不强制重启，直接返回
+    if (!forceRestart && sessionState.isActive && sessionState.activeWindowIds.length > 0) {
       return true;
     }
 
@@ -74,15 +75,22 @@ export function useStudy() {
 
   const finalizeSession = useCallback((state: SessionState) => {
     const now = Date.now();
-    state.allSessionCardIds.forEach(cardId => {
-      const finalStatus = state.cardWorstRatings[cardId] ?? 'good';
-      applySessionRating(cardId, finalStatus, now);
-    });
+    const ratings = state.allSessionCardIds.reduce<Record<string, CardStatus>>((acc, cardId) => {
+      acc[cardId] = state.cardWorstRatings[cardId] ?? 'good';
+      return acc;
+    }, {});
 
+    applySessionRatings(ratings, now);
+
+    // 保存完成统计，用于展示完成页面
     setSessionState({
       ...EMPTY_SESSION_STATE,
+      completedStats: {
+        easyCount: state.easyCardIds.length,
+        total: state.allSessionCardIds.length,
+      },
     });
-  }, [applySessionRating, setSessionState]);
+  }, [applySessionRatings, setSessionState]);
 
   const advanceRound = useCallback((state: SessionState) => {
     if (isSessionCompleteByRule(state)) {
@@ -126,20 +134,49 @@ export function useStudy() {
   }, [advanceRound, nextCard, sessionState, setSessionState]);
 
   const endSession = useCallback(() => {
+    const ratedCardIds = Object.keys(sessionState.cardWorstRatings);
+    if (ratedCardIds.length > 0) {
+      const now = Date.now();
+      const ratings = ratedCardIds.reduce<Record<string, CardStatus>>((acc, cardId) => {
+        const status = sessionState.cardWorstRatings[cardId];
+        if (status) acc[cardId] = status;
+        return acc;
+      }, {});
+      applySessionRatings(ratings, now);
+    }
+
     setSessionState(EMPTY_SESSION_STATE);
-  }, [setSessionState]);
+  }, [applySessionRatings, sessionState.cardWorstRatings, setSessionState]);
 
   const getProgress = useCallback(() => {
+    // 如果有完成统计，优先使用（用于显示完成页面）
+    if (sessionState.completedStats) {
+      return {
+        current: sessionState.completedStats.total,
+        total: sessionState.completedStats.total,
+        round: sessionState.round,
+        windowSize: sessionState.windowSize,
+        easyCount: sessionState.completedStats.easyCount,
+      };
+    }
+
+    const totalInSession = sessionState.allSessionCardIds.length;
+    const masteredCount = Math.min(sessionState.easyCardIds.length, totalInSession);
+
     return {
-      current: sessionState.activeWindowIds.length === 0 ? 0 : sessionState.currentCardIndex + 1,
-      total: sessionState.activeWindowIds.length,
+      current: totalInSession === 0 ? 0 : Math.min(masteredCount + 1, totalInSession),
+      total: totalInSession,
       round: sessionState.round,
       windowSize: sessionState.windowSize,
-      easyCount: sessionState.easyCardIds.length,
+      easyCount: masteredCount,
     };
   }, [sessionState]);
 
   const isSessionComplete = useCallback((): boolean => {
+    // 如果有完成统计，说明会话已完成
+    if (sessionState.completedStats) {
+      return true;
+    }
     return isSessionCompleteByRule(sessionState);
   }, [sessionState]);
 
