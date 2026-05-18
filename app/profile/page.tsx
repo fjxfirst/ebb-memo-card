@@ -2,33 +2,15 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { User, Layers, PlusCircle, Trash2, BookOpen, AlertTriangle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { User, Layers, PlusCircle, BookOpen, AlertTriangle } from 'lucide-react';
 import Layout from '@/components/Layout';
+import CardListItem from '@/components/CardListItem';
 import { useCards } from '@/hooks/useCards';
 import { useCardGroup } from '@/hooks/useCardGroup';
 
-const STATUS_LABELS: Record<string, string> = {
-  new: '未学习',
-  forgot: '忘记',
-  hard: '困难',
-  good: '良好',
-  easy: '轻松',
-};
-
-const STATUS_COLORS: Record<string, string> = {
-  new: 'bg-gray-100 text-gray-500',
-  forgot: 'bg-red-100 text-red-600',
-  hard: 'bg-orange-100 text-orange-600',
-  good: 'bg-blue-100 text-blue-600',
-  easy: 'bg-green-100 text-green-600',
-};
-
-interface ConfirmDialogProps {
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
-function ConfirmDialog({ onConfirm, onCancel }: ConfirmDialogProps) {
+// 删除确认弹窗组件
+function ConfirmDialog({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
       <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
@@ -59,11 +41,17 @@ function ConfirmDialog({ onConfirm, onCancel }: ConfirmDialogProps) {
 }
 
 export default function ProfilePage() {
+  const router = useRouter();
   const { cards, deleteCard, isLoaded, maxCapacity } = useCards();
   const { user, getCardGroupStats, isFullyLoaded } = useCardGroup();
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const stats = getCardGroupStats();
+
+  // 编辑卡片：跳转到编辑页面
+  function handleEdit(id: string) {
+    router.push(`/edit?id=${id}`);
+  }
 
   function handleDeleteConfirm() {
     if (!deletingId) return;
@@ -164,31 +152,12 @@ export default function ProfilePage() {
           ) : (
             <div className="space-y-3">
               {cards.map((card) => (
-                <div
+                <CardListItem
                   key={card.id}
-                  className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex items-start gap-3"
-                >
-                  <div className="flex-1 min-w-0">
-                    <p className="text-gray-800 truncate">{card.front}</p>
-                    <p className="text-gray-400 text-sm truncate mt-1">{card.back}</p>
-                    <div className="flex items-center gap-2 mt-2">
-                      <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_COLORS[card.status] || STATUS_COLORS.new}`}>
-                        {STATUS_LABELS[card.status] || STATUS_LABELS.new}
-                      </span>
-                      {card.nextReviewDate && (
-                        <span className="text-xs text-gray-400">
-                          复习：{card.nextReviewDate}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setDeletingId(card.id)}
-                    className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
+                  card={card}
+                  onDelete={(id) => setDeletingId(id)}
+                  onEdit={handleEdit}
+                />
               ))}
             </div>
           )}

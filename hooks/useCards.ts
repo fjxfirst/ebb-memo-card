@@ -6,7 +6,7 @@ import { Card, CardStatus } from '@/types';
 import { useStorage } from './useStorage';
 import { generateUUID } from '@/utils/uuid';
 import { calculateNextReviewTime } from '@/utils/ebbinghaus';
-import { StorageKeys } from '@/utils/storage';
+import { StorageKeys, removeCardFromSession } from '@/utils/storage';
 
 const MAX_CAPACITY = 20;
 const INITIAL_NEW_CARD_STATUS: CardStatus = 'good';
@@ -117,6 +117,43 @@ export function useCards() {
     return cards.find(card => card.id === id);
   }, [cards]);
 
+  // 编辑卡片内容：更新 front/back，若内容变更则重置学习状态并清理会话
+  const editCard = useCallback((id: string, front: string, back: string): boolean => {
+    const trimmedFront = front.trim();
+    const trimmedBack = back.trim();
+    const target = cards.find(card => card.id === id);
+    // 目标卡片不存在则返回失败
+    if (!target) return false;
+
+    // 比较 trim 后的内容是否有实际变更
+    const hasChanged = target.front !== trimmedFront || target.back !== trimmedBack;
+
+    setCards(cards.map(card => {
+      if (card.id !== id) return card;
+
+      // 内容未变更：仅返回原卡片，不触发任何重置（FR-009）
+      if (!hasChanged) return card;
+
+      // 内容有变更：重置学习状态为"未学习"（FR-007）
+      return {
+        ...card,
+        front: trimmedFront,
+        back: trimmedBack,
+        status: INITIAL_NEW_CARD_STATUS,
+        reviewCount: 0,
+        nextReviewAt: null,
+        lastReviewedAt: null,
+      };
+    }));
+
+    // 内容变更时同步清理学习会话中该卡片的记录（FR-010）
+    if (hasChanged) {
+      removeCardFromSession(id);
+    }
+
+    return true;
+  }, [cards, setCards]);
+
   const getCardsCount = useCallback((): number => {
     return cards.length;
   }, [cards]);
@@ -135,6 +172,7 @@ export function useCards() {
     applySessionRating,
     applySessionRatings,
     getCard,
+    editCard,
     getCardsCount,
     getRemainingCapacity,
     canCreateCard,
