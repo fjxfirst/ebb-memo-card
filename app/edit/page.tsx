@@ -66,7 +66,7 @@ function EditPageContent() {
     }
 
     // 保存成功，返回首页
-    router.push('/');
+    router.replace('/');
   }
 
   // 加载中状态
@@ -87,7 +87,7 @@ function EditPageContent() {
         <div className="max-w-2xl mx-auto text-center py-20">
           <p className="text-gray-500 mb-4">卡片不存在或已被删除</p>
           <button
-            onClick={() => router.push('/profile')}
+            onClick={() => router.replace('/profile')}
             className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-800"
           >
             <ArrowLeft className="w-4 h-4" />

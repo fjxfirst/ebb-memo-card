@@ -55,7 +55,7 @@ export default function CreatePage() {
   function handleStudy() {
     if (handleCreateCard()) {
       resetSessionState();
-      router.push('/study');
+      router.replace('/study');
     }
   }
 

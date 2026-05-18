@@ -24,13 +24,13 @@ export default function StudyEntryButton({ className, children }: StudyEntryButt
       return;
     }
 
-    router.push('/study');
+    router.replace('/study');
   };
 
   const handleGoCreate = () => {
     // 先收起弹框再跳转，避免路由切换时视觉闪烁。
     setIsModalOpen(false);
-    router.push('/create');
+    router.replace('/create');
   };
 
   return (
