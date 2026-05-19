@@ -45,25 +45,48 @@ export function resetSessionState(): void {
 
 /**
  * 从当前学习会话中移除指定卡片的所有记录
- * 编辑卡片时调用，确保会话数据与卡片状态一致
+ * 删除卡片时调用，确保会话数据与卡片状态一致
  * @param cardId 要移除的卡片 ID
  */
 export function removeCardFromSession(cardId: string): void {
   const session = getItem<SessionState>(StorageKeys.SESSION_STATE);
   // 会话不存在或未激活则跳过
-  if (!session) return;
+  if (!session || !session.isActive) return;
 
   // 检查该卡片是否在会话中
   const inSession = session.allSessionCardIds.includes(cardId);
   if (!inSession) return;
 
+  // 调整 currentCardIndex：如果被删卡片在活动窗口中且位于当前索引之前，则递减
+  const removedIndex = session.activeWindowIds.indexOf(cardId);
+  let newCurrentCardIndex = session.currentCardIndex;
+  if (removedIndex !== -1 && removedIndex < newCurrentCardIndex) {
+    newCurrentCardIndex--;
+  }
+
   // 从所有数组字段中过滤掉该卡片 ID
+  const newActiveWindowIds = session.activeWindowIds.filter(id => id !== cardId);
+  const newPendingIds = session.pendingIds.filter(id => id !== cardId);
+  const newAllSessionCardIds = session.allSessionCardIds.filter(id => id !== cardId);
+
+  // 从 pendingIds 补充 activeWindowIds
+  while (newActiveWindowIds.length < session.windowSize && newPendingIds.length > 0) {
+    const nextId = newPendingIds.shift()!;
+    newActiveWindowIds.push(nextId);
+  }
+
+  // 将 currentCardIndex 限制在有效范围内
+  newCurrentCardIndex = Math.min(newCurrentCardIndex, Math.max(newActiveWindowIds.length - 1, 0));
+
   const updated: SessionState = {
     ...session,
-    allSessionCardIds: session.allSessionCardIds.filter(id => id !== cardId),
-    pendingIds: session.pendingIds.filter(id => id !== cardId),
-    activeWindowIds: session.activeWindowIds.filter(id => id !== cardId),
+    allSessionCardIds: newAllSessionCardIds,
+    pendingIds: newPendingIds,
+    activeWindowIds: newActiveWindowIds,
     easyCardIds: session.easyCardIds.filter(id => id !== cardId),
+    currentCardIndex: newCurrentCardIndex,
+    // 如果所有卡片都被删除，标记会话为非活跃
+    isActive: newAllSessionCardIds.length > 0,
     // 从评分记录中删除该卡片的键
     roundRatings: Object.fromEntries(
       Object.entries(session.roundRatings).filter(([id]) => id !== cardId)

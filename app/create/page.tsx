@@ -139,7 +139,7 @@ export default function CreatePage() {
             className="flex-1 flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 px-6 py-3 rounded-xl hover:bg-indigo-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <PlusCircle className="w-5 h-5" />
-            保存
+            保存并继续创建
           </button>
           <button
             onClick={handleStudy}
@@ -147,7 +147,7 @@ export default function CreatePage() {
             className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-xl hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <BookOpen className="w-5 h-5" />
-            开始学习
+            保持并开始学习
           </button>
         </div>
 

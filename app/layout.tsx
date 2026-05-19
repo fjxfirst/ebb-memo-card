@@ -15,6 +15,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "EBB Memo - 艾宾浩斯记忆卡片",
   description: "基于艾宾浩斯遗忘曲线的智能记忆卡片工具，科学安排复习计划，让记忆更高效。",
+  icons: {
+    icon: "/logo.svg",
+    apple: "/logo.svg",
+  },
 };
 
 export default function RootLayout({

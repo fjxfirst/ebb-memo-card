@@ -55,13 +55,24 @@ export default function StudyPage() {
   }, [cardsLoaded, cards.length, startSession, getDueCardIds, sessionState]);
 
   const prevCardIdRef = useRef<string | undefined>(undefined);
+  const prevCardContentRef = useRef<{ front: string; back: string } | undefined>(undefined);
 
   useEffect(() => {
     if (prevCardIdRef.current !== currentCard?.id) {
+      // 卡片切换：翻回正面
       setIsFlipped(false);
       prevCardIdRef.current = currentCard?.id;
+      prevCardContentRef.current = currentCard ? { front: currentCard.front, back: currentCard.back } : undefined;
+    } else if (
+      currentCard &&
+      prevCardContentRef.current &&
+      (prevCardContentRef.current.front !== currentCard.front || prevCardContentRef.current.back !== currentCard.back)
+    ) {
+      // 同一卡片内容变化（编辑后返回）：翻回正面
+      setIsFlipped(false);
+      prevCardContentRef.current = { front: currentCard.front, back: currentCard.back };
     }
-  }, [currentCard?.id]);
+  }, [currentCard?.id, currentCard?.front, currentCard?.back]);
 
   const handleFlip = () => {
     if (animating) return;

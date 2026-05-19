@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Brain, Zap, RefreshCw, BarChart2, ChevronRight, BookOpen } from 'lucide-react';
+import Image from 'next/image';
+import { Zap, RefreshCw, BarChart2, ChevronRight, BookOpen, Brain } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { useCards } from '@/hooks/useCards';
 import { useCardGroup } from '@/hooks/useCardGroup';
@@ -30,9 +31,7 @@ export default function Home() {
         {/* Hero */}
         <section className="text-center py-10 md:py-16">
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-indigo-100 rounded-2xl flex items-center justify-center">
-              <Brain className="w-9 h-9 text-indigo-600" />
-            </div>
+            <Image src="/logo.svg" alt="EBB Memo" width={64} height={64} />
           </div>
           <h1 className="text-gray-900 mb-3 text-2xl font-medium">EBB Memo</h1>
           <p className="text-gray-500 max-w-xl mx-auto mb-8">

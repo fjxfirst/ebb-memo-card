@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Brain, Home, PlusCircle, User, BookOpen } from 'lucide-react';
+import Image from 'next/image';
+import { Home, PlusCircle, User, BookOpen } from 'lucide-react';
 
 const navItems = [
     { path: '/', label: '首页', icon: Home },
@@ -19,8 +20,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {/* Desktop top nav */}
             <header className="hidden md:flex fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
                 <div className="max-w-5xl mx-auto w-full px-6 flex items-center justify-between h-16">
-                    <Link href="/" className="flex items-center gap-2 text-indigo-600">
-                        <Brain className="w-7 h-7" />
+                    <Link href="/" className="flex items-center gap-2 text-indigo-600 hover:opacity-80 transition-opacity">
+                        <Image src="/logo.svg" alt="EBB Memo" width={28} height={28} />
                         <span className="text-lg text-indigo-600 font-semibold">EBB Memo</span>
                     </Link>
                     <nav className="flex items-center gap-1">
@@ -48,7 +49,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <header className="flex md:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
                 <div className="w-full px-4 flex items-center h-14">
                     <Link href="/" className="flex items-center gap-2 text-indigo-600">
-                        <Brain className="w-6 h-6" />
+                        <Image src="/logo.svg" alt="EBB Memo" width={24} height={24} />
                         <span className="text-base text-indigo-600 font-semibold">EBB Memo</span>
                     </Link>
                 </div>
