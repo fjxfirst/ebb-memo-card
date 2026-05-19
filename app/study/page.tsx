@@ -76,7 +76,7 @@ export default function StudyPage() {
 
   const handleFlip = () => {
     if (animating) return;
-    setIsFlipped(true);
+    setIsFlipped((prev) => !prev);
   };
 
   const onRate = (status: CardStatus) => {
@@ -199,8 +199,9 @@ export default function StudyPage() {
 
         {/* Card */}
         <div
-          className="relative"
+          className="relative cursor-pointer"
           style={{ perspective: '1000px', height: '320px' }}
+          onClick={handleFlip}
         >
           <div
             style={{

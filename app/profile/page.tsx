@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Layers, PlusCircle, BookOpen, AlertTriangle } from 'lucide-react';
+import { User, Layers, PlusCircle, BookOpen, AlertTriangle, Zap } from 'lucide-react';
 import Layout from '@/components/Layout';
 import CardListItem from '@/components/CardListItem';
 import { useCards } from '@/hooks/useCards';
@@ -134,7 +134,13 @@ export default function ProfilePage() {
 
         {/* Card list */}
         <div>
-          <h2 className="text-gray-700 mb-3 font-medium">卡片列表</h2>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-gray-700 font-medium">卡片列表</h2>
+            <button className="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 transition-colors">
+              <Zap className="w-4 h-4" />
+              做练习
+            </button>
+          </div>
           {cards.length === 0 ? (
             <div className="bg-white rounded-2xl p-10 text-center border border-gray-100 shadow-sm">
               <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
