@@ -47,15 +47,16 @@ export function resetSessionState(): void {
  * 从当前学习会话中移除指定卡片的所有记录
  * 删除卡片时调用，确保会话数据与卡片状态一致
  * @param cardId 要移除的卡片 ID
+ * @returns 更新后的 SessionState 或 null（如果会话不存在或未激活）
  */
-export function removeCardFromSession(cardId: string): void {
+export function removeCardFromSession(cardId: string): SessionState | null {
   const session = getItem<SessionState>(StorageKeys.SESSION_STATE);
   // 会话不存在或未激活则跳过
-  if (!session || !session.isActive) return;
+  if (!session || !session.isActive) return null;
 
   // 检查该卡片是否在会话中
   const inSession = session.allSessionCardIds.includes(cardId);
-  if (!inSession) return;
+  if (!inSession) return null;
 
   // 调整 currentCardIndex：如果被删卡片在活动窗口中且位于当前索引之前，则递减
   const removedIndex = session.activeWindowIds.indexOf(cardId);
@@ -97,4 +98,5 @@ export function removeCardFromSession(cardId: string): void {
   };
 
   setItem(StorageKeys.SESSION_STATE, updated);
+  return updated;
 }

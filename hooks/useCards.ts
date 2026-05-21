@@ -1,36 +1,15 @@
 'use client';
 
 import { useCallback } from 'react';
-import { useEffect } from 'react';
 import { Card, CardStatus, SessionState } from '@/types';
 import { useStorage } from './useStorage';
 import { generateUUID } from '@/utils/uuid';
 import { calculateNextReviewTime } from '@/utils/ebbinghaus';
 import { StorageKeys, removeCardFromSession, getItem } from '@/utils/storage';
 
-const MAX_CAPACITY = 20;
+const MAX_CAPACITY = 20; // 项目允许创建卡片的最大数量
 const INITIAL_NEW_CARD_STATUS: CardStatus = 'good';
 
-function normalizeStatus(status: unknown): CardStatus {
-  if (status === 'forgot' || status === 'hard' || status === 'good' || status === 'easy') return status;
-  if (status === '陌生') return 'forgot';
-  if (status === '模糊') return 'hard';
-  return 'good';
-}
-
-function normalizeCard(card: Partial<Card> & { id: string; front: string; back: string; createdAt: number }): Card {
-  const status = normalizeStatus(card.status);
-  return {
-    id: card.id,
-    front: card.front,
-    back: card.back,
-    createdAt: card.createdAt,
-    status,
-    nextReviewAt: card.nextReviewAt ?? null,
-    reviewCount: card.reviewCount ?? (card.lastReviewedAt ? 1 : 0),
-    lastReviewedAt: card.lastReviewedAt ?? null,
-  };
-}
 
 export function useCards() {
   const { value: cards, setValue: setCards, isLoaded } = useStorage<Card[]>(StorageKeys.CARDS, []);
@@ -38,16 +17,6 @@ export function useCards() {
     return isLoaded && cards.length < MAX_CAPACITY;
   }, [cards.length, isLoaded]);
 
-  useEffect(() => {
-    if (!isLoaded) return;
-    // 存量数据迁移：旧三态/缺失字段在加载后统一补齐。
-    const normalizedCards = cards.map(card => normalizeCard(card as Card & { id: string; front: string; back: string; createdAt: number }));
-    const changed = normalizedCards.some((card, index) => {
-      const current = cards[index];
-      return !current || JSON.stringify(card) !== JSON.stringify(current);
-    });
-    if (changed) setCards(normalizedCards);
-  }, [cards, isLoaded, setCards]);
 
   const createCard = useCallback((front: string, back: string): Card | null => {
     const normalizedFront = front.trim();
@@ -84,9 +53,8 @@ export function useCards() {
   }, [cards, setCards]);
 
   const deleteCard = useCallback((id: string) => {
-    removeCardFromSession(id);
-    setCards(cards.filter(card => card.id !== id));
-  }, [cards, setCards]);
+    setCards(prevCards => prevCards.filter(card => card.id !== id));
+  }, [setCards]);
 
   const applySessionRatings = useCallback((ratings: Record<string, CardStatus>, ratedAt = Date.now()) => {
     const ratingMap = new Map(Object.entries(ratings));

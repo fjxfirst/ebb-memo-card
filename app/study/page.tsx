@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { RotateCcw, Home, PlusCircle, Trophy, ArrowRight } from 'lucide-react';
 import Layout from '@/components/Layout';
+import ConfirmDialog from '@/components/ConfirmDialog';
+import StudyCardActions from '@/components/StudyCardActions';
 import { useStudy } from '@/hooks/useStudy';
 import { useCards } from '@/hooks/useCards';
 import { CardStatus } from '@/types';
@@ -28,13 +30,37 @@ const RATING_CONFIG: {
 
 export default function StudyPage() {
   const router = useRouter();
-  const { getCurrentCard, startSession, handleRate, endSession, getProgress, isStudying, isLoaded, isSessionComplete, getDueCardIds, sessionState } = useStudy();
-  const { cards, isLoaded: cardsLoaded } = useCards();
+  const { getCurrentCard, startSession, handleRate, endSession, getProgress, isStudying, isLoaded, isSessionComplete, getDueCardIds, sessionState, removeCardFromActiveSession } = useStudy();
+  const { cards, deleteCard, isLoaded: cardsLoaded } = useCards();
   const [isFlipped, setIsFlipped] = useState(false);
   const [animating, setAnimating] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const currentCard = getCurrentCard();
   const progress = getProgress();
+
+  // 处理编辑按钮点击：跳转到编辑页面，来源标记为 study
+  function handleEditCard() {
+    if (!currentCard) return;
+    router.push(`/edit?id=${currentCard.id}&from=study`);
+  }
+
+  // 处理删除按钮点击：显示确认对话框
+  function handleDeleteCard() {
+    if (!currentCard) return;
+    setShowDeleteConfirm(true);
+  }
+
+  // 确认删除卡片
+  function confirmDeleteCard() {
+    if (!currentCard) return;
+    const cardId = currentCard.id;
+    // 先从学习会话中移除该卡片，再从卡片列表中删除
+    removeCardFromActiveSession(cardId);
+    deleteCard(cardId);
+    setShowDeleteConfirm(false);
+    setIsFlipped(false);
+  }
 
   useEffect(() => {
     if (!cardsLoaded || cards.length === 0) return;
@@ -136,7 +162,10 @@ export default function StudyPage() {
           </div>
           <div>
             <h2 className="text-gray-800 mb-2 text-lg font-medium">今日学习完成！</h2>
-            <p className="text-gray-500">太棒了！本次会话中的所有卡片都已掌握。</p>
+            {
+              progress.easyCount === progress.total && progress.easyCount > 0
+              && <p className="text-gray-500">太棒了！本次会话中的所有卡片都已掌握。</p>
+            }
           </div>
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm w-full max-w-sm">
             <div className="flex justify-around">
@@ -179,6 +208,13 @@ export default function StudyPage() {
   return (
     <Layout>
       <div className="max-w-2xl mx-auto space-y-6">
+        {showDeleteConfirm && (
+          <ConfirmDialog
+            onConfirm={confirmDeleteCard}
+            onCancel={() => setShowDeleteConfirm(false)}
+          />
+        )}
+
         {/* Progress */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
@@ -195,6 +231,11 @@ export default function StudyPage() {
               style={{ width: `${(progress.easyCount / progress.total) * 100}%` }}
             />
           </div>
+        </div>
+
+        {/* StudyCardActions - 位于卡片右上方，不随卡片翻转 */}
+        <div className="flex justify-end">
+          <StudyCardActions onEdit={handleEditCard} onDelete={handleDeleteCard} />
         </div>
 
         {/* Card */}

@@ -4,7 +4,6 @@ import { STATUS_PRIORITY } from './ebbinghaus';
 export const WINDOW_SIZE = 5;
 
 export const EMPTY_SESSION_STATE: SessionState = {
-  version: 2,
   isActive: false,
   windowSize: WINDOW_SIZE,
   round: 1,
@@ -72,9 +71,4 @@ export function isSessionComplete(state: SessionState): boolean {
   return state.allSessionCardIds.every(cardId => state.easyCardIds.includes(cardId));
 }
 
-export function isLegacySessionState(value: unknown): value is { currentCardIndex: number; sessionCards: string[] } {
-  if (!value || typeof value !== 'object') return false;
-  const data = value as { currentCardIndex?: unknown; sessionCards?: unknown };
-  return typeof data.currentCardIndex === 'number' && Array.isArray(data.sessionCards);
-}
 

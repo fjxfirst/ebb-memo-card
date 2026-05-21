@@ -18,7 +18,6 @@ export default function CreatePage() {
   const [message, setMessage] = useState<ToastMessage | null>(null);
 
   const usedCount = isLoaded ? getCardsCount() : 0;
-  const remaining = MAX_CARDS - usedCount;
   const isFull = usedCount >= MAX_CARDS;
 
   const clearMessage = useCallback(() => setMessage(null), []);

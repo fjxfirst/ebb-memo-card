@@ -19,6 +19,7 @@ function EditPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const cardId = searchParams.get('id');
+  const fromSource = searchParams.get('from');
   const { getCard, editCard, isLoaded } = useCards();
 
   // 表单状态：正面和背面内容
@@ -65,8 +66,12 @@ function EditPageContent() {
       return;
     }
 
-    // 保存成功，返回首页
-    router.replace('/');
+    // 保存成功，根据来源决定返回目标
+    if (fromSource === 'study') {
+      router.replace('/study');
+    } else {
+      router.replace('/');
+    }
   }
 
   // 加载中状态

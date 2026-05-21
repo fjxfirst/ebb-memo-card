@@ -15,13 +15,13 @@ export default function CardListItem({ card, onDelete, onEdit }: CardListItemPro
   const handleDelete = () => onDelete(card.id);
   const handleEdit = () => onEdit(card.id);
 
-  const statusColor = card.status === 'easy'
-    ? 'bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-300'
-    : card.status === 'good'
-      ? 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300'
-      : card.status === 'hard'
-        ? 'bg-orange-100 text-orange-600 dark:bg-yellow-900 dark:text-yellow-300'
-        : 'bg-red-100 text-red-600 dark:bg-red-900 dark:text-red-300';
+  const statusColorMap: Record<string, string> = {
+    easy: 'bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-300',
+    good: 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300',
+    hard: 'bg-orange-100 text-orange-600 dark:bg-yellow-900 dark:text-yellow-300',
+    again: 'bg-red-100 text-red-600 dark:bg-red-900 dark:text-red-300'
+  };
+  const statusColor = statusColorMap[card.status] ?? statusColorMap.again;
 
   // 下次复习时间：未学习则显示文本，已学习则格式化为 yyyy-mm-dd
   const reviewText = card.reviewCount === 0 || card.nextReviewAt === null

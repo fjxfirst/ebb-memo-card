@@ -1,16 +1,15 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { Card, CardStatus, SessionState } from '@/types';
 import { useCards } from './useCards';
 import { useStorage } from './useStorage';
 import { getSessionCandidateIds, STATUS_PRIORITY } from '@/utils/ebbinghaus';
-import { StorageKeys, resetSessionState } from '@/utils/storage';
+import { StorageKeys } from '@/utils/storage';
 import {
   EMPTY_SESSION_STATE,
   createSessionState,
   getNextRoundState,
-  isLegacySessionState,
   isRoundComplete,
   isSessionComplete as isSessionCompleteByRule,
   mergeWorstRating,
@@ -25,18 +24,6 @@ export function useStudy() {
 
   const isStudying = sessionState.isActive;
 
-  useEffect(() => {
-    // 兼容旧会话结构，确保刷新后仍可恢复。
-    if (sessionLoaded && isLegacySessionState(sessionState)) {
-      setSessionState(createSessionState(sessionState.sessionCards));
-      return;
-    }
-    if (sessionLoaded && sessionState.version !== 2) {
-      resetSessionState();
-      setSessionState(EMPTY_SESSION_STATE);
-      return;
-    }
-  }, [sessionLoaded, sessionState, setSessionState]);
 
   const startSession = useCallback((forceRestart = false) => {
     // 如果已有活跃会话且不强制重启，直接返回
@@ -52,6 +39,81 @@ export function useStudy() {
     setSessionState(createSessionState(sessionCardIds));
     return true;
   }, [cards, sessionState.activeWindowIds.length, sessionState.isActive, setSessionState]);
+
+  // 做练习入口：筛选已学习卡片（reviewCount > 0）启动定向复习会话
+  const startPracticeSession = useCallback((): { success: boolean; count: number } => {
+    // 筛选所有 reviewCount > 0 的卡片（已学习过的）
+    const practiceCards = cards
+      .filter(card => card.reviewCount > 0)
+      .sort((a, b) => (a.nextReviewAt ?? Infinity) - (b.nextReviewAt ?? Infinity) || a.createdAt - b.createdAt);
+
+    if (practiceCards.length === 0) {
+      return { success: false, count: 0 };
+    }
+
+    const cardIds = practiceCards.map(card => card.id);
+    // 无条件覆盖当前会话，创建新会话
+    setSessionState(createSessionState(cardIds));
+    return { success: true, count: cardIds.length };
+  }, [cards, setSessionState]);
+
+  // 从活跃会话中移除指定卡片（删除卡片时调用）
+  const removeCardFromActiveSession = useCallback((cardId: string) => {
+    if (!sessionState.isActive) return;
+    if (!sessionState.allSessionCardIds.includes(cardId)) return;
+
+    // 调整 currentCardIndex
+    const removedIndex = sessionState.activeWindowIds.indexOf(cardId);
+    let newCurrentCardIndex = sessionState.currentCardIndex;
+    if (removedIndex !== -1 && removedIndex < newCurrentCardIndex) {
+      newCurrentCardIndex--;
+    }
+
+    // 从所有数组字段中过滤掉该卡片 ID
+    const newActiveWindowIds = sessionState.activeWindowIds.filter(id => id !== cardId);
+    const newPendingIds = [...sessionState.pendingIds.filter(id => id !== cardId)];
+    const newAllSessionCardIds = sessionState.allSessionCardIds.filter(id => id !== cardId);
+
+    // 从 pendingIds 补充 activeWindowIds
+    while (newActiveWindowIds.length < sessionState.windowSize && newPendingIds.length > 0) {
+      const nextId = newPendingIds.shift()!;
+      newActiveWindowIds.push(nextId);
+    }
+
+    // 将 currentCardIndex 限制在有效范围内
+    newCurrentCardIndex = Math.min(newCurrentCardIndex, Math.max(newActiveWindowIds.length - 1, 0));
+
+    const updated: SessionState = {
+      ...sessionState,
+      allSessionCardIds: newAllSessionCardIds,
+      pendingIds: newPendingIds,
+      activeWindowIds: newActiveWindowIds,
+      easyCardIds: sessionState.easyCardIds.filter(id => id !== cardId),
+      currentCardIndex: newCurrentCardIndex,
+      // 如果所有卡片都被删除，标记会话为非活跃
+      isActive: newAllSessionCardIds.length > 0,
+      // 从评分记录中删除该卡片的键
+      roundRatings: Object.fromEntries(
+        Object.entries(sessionState.roundRatings).filter(([id]) => id !== cardId)
+      ),
+      cardWorstRatings: Object.fromEntries(
+        Object.entries(sessionState.cardWorstRatings).filter(([id]) => id !== cardId)
+      ),
+    };
+
+    // 如果所有卡片都删完了，设置完成统计
+    if (newAllSessionCardIds.length === 0) {
+      setSessionState({
+        ...EMPTY_SESSION_STATE,
+        completedStats: {
+          easyCount: sessionState.easyCardIds.filter(id => id !== cardId).length,
+          total: sessionState.allSessionCardIds.length,
+        },
+      });
+    } else {
+      setSessionState(updated);
+    }
+  }, [sessionState, setSessionState]);
 
   const getCurrentCard = useCallback((): Card | null => {
     if (!isStudying || sessionState.activeWindowIds.length === 0) {
@@ -188,6 +250,8 @@ export function useStudy() {
     isStudying,
     isLoaded: cardsLoaded && sessionLoaded,
     startSession,
+    startPracticeSession,
+    removeCardFromActiveSession,
     getCurrentCard,
     nextCard: toNextCard,
     handleRate,

@@ -25,12 +25,6 @@ export interface User {
   cardGroupId: string;
 }
 
-export interface StudyProgress {
-  currentCardIndex: number;
-  sessionCards: string[];
-  reviewedCount: number;
-  totalCount: number;
-}
 
 export interface CompletedStats {
   easyCount: number;
@@ -38,7 +32,6 @@ export interface CompletedStats {
 }
 
 export interface SessionState {
-  version: 2;
   isActive: boolean;
   windowSize: number;
   round: number;
@@ -56,6 +49,5 @@ export interface StorageData {
   cards: Card[];
   cardGroup: CardGroup;
   user: User;
-  studyProgress: StudyProgress;
   sessionState: SessionState;
 }

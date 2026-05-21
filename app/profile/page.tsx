@@ -3,50 +3,36 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Layers, PlusCircle, BookOpen, AlertTriangle, Zap } from 'lucide-react';
+import { User, Layers, PlusCircle, BookOpen, Zap } from 'lucide-react';
 import Layout from '@/components/Layout';
 import CardListItem from '@/components/CardListItem';
+import ConfirmDialog from '@/components/ConfirmDialog';
+import Toast, { ToastMessage } from '@/components/Toast';
 import { useCards } from '@/hooks/useCards';
 import { useCardGroup } from '@/hooks/useCardGroup';
-
-// 删除确认弹窗组件
-function ConfirmDialog({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-      <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-            <AlertTriangle className="w-5 h-5 text-red-600" />
-          </div>
-          <h3 className="text-gray-900 font-medium">删除卡片</h3>
-        </div>
-        <p className="text-gray-500 text-sm mb-6">确定删除此卡片吗？此操作无法撤销。</p>
-        <div className="flex gap-3">
-          <button
-            onClick={onCancel}
-            className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
-          >
-            取消
-          </button>
-          <button
-            onClick={onConfirm}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-colors"
-          >
-            删除
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { useStudy } from '@/hooks/useStudy';
 
 export default function ProfilePage() {
   const router = useRouter();
   const { cards, deleteCard, isLoaded, maxCapacity } = useCards();
+  const { startPracticeSession } = useStudy();
   const { user, getCardGroupStats, isFullyLoaded } = useCardGroup();
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [message, setMessage] = useState<ToastMessage | null>(null);
 
   const stats = getCardGroupStats();
+
+  const clearMessage = () => setMessage(null);
+
+  // 处理做练习按钮点击
+  function handleStartPractice() {
+    const result = startPracticeSession();
+    if (!result.success) {
+      setMessage({ type: 'error', text: '没有可练习的卡片' });
+      return;
+    }
+    router.push('/study');
+  }
 
   // 编辑卡片：跳转到编辑页面
   function handleEdit(id: string) {
@@ -78,6 +64,8 @@ export default function ProfilePage() {
             onCancel={() => setDeletingId(null)}
           />
         )}
+
+        <Toast message={message} onClose={clearMessage} />
 
         {/* User info */}
         <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-6 text-white">
@@ -136,10 +124,12 @@ export default function ProfilePage() {
         <div>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-gray-700 font-medium">卡片列表</h2>
-            <button className="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 transition-colors">
-              <Zap className="w-4 h-4" />
-              做练习
-            </button>
+            {cards.length > 0 && (
+              <button onClick={handleStartPractice} className="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer">
+                <Zap className="w-4 h-4" />
+                做练习
+              </button>
+            )}
           </div>
           {cards.length === 0 ? (
             <div className="bg-white rounded-2xl p-10 text-center border border-gray-100 shadow-sm">
