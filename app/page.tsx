@@ -31,9 +31,11 @@ export default function Home() {
         {/* Hero */}
         <section className="text-center py-10 md:py-16">
           <div className="flex justify-center mb-4">
-            <Image src="/logo.svg" alt="EBB Memo" width={64} height={64} />
+            <Image src="/logo.svg" alt="EBB Memo 艾宾浩斯记忆卡片 Logo" width={64} height={64} priority />
           </div>
-          <h1 className="text-gray-900 mb-3 text-2xl font-medium">EBB Memo</h1>
+          <h1 className="text-gray-900 mb-3 text-2xl font-medium">
+            EBB Memo <span className="sr-only">- 艾宾浩斯记忆卡片学习工具</span>
+          </h1>
           <p className="text-gray-500 max-w-xl mx-auto mb-8">
             基于艾宾浩斯遗忘曲线的智能记忆卡片工具，科学安排复习计划，让记忆更高效。
           </p>
@@ -81,8 +83,8 @@ export default function Home() {
         )}
 
         {/* Features */}
-        <section>
-          <h2 className="text-center text-gray-800 mb-6">为什么选择艾宾浩斯记忆法？</h2>
+        <section aria-labelledby="features-heading">
+          <h2 id="features-heading" className="text-center text-gray-800 mb-6">为什么选择艾宾浩斯记忆法？</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
               {
@@ -120,9 +122,9 @@ export default function Home() {
         </section>
 
         {/* Tutorial */}
-        <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
-          <h2 className="text-gray-800 mb-2">三步学会使用</h2>
-          <p className="text-gray-500 text-sm mb-6">每张卡片都选一次"轻松"，才算完成</p>
+        <section aria-labelledby="tutorial-heading" className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
+          <h2 id="tutorial-heading" className="text-gray-800 mb-2">三步学会使用</h2>
+          <p className="text-gray-500 text-sm mb-6">每张卡片都选一次&ldquo;轻松&rdquo;，才算完成</p>
           <div className="space-y-4">
             {[
               {

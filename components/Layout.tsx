@@ -24,7 +24,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         <Image src="/logo.svg" alt="EBB Memo" width={28} height={28} />
                         <span className="text-lg text-indigo-600 font-semibold">EBB Memo</span>
                     </Link>
-                    <nav className="flex items-center gap-1">
+                    <nav aria-label="主导航" className="flex items-center gap-1">
                         {navItems.map(({ path, label, icon: Icon }) => {
                             const active = pathname === path;
                             return (
@@ -63,7 +63,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </main>
 
             {/* Mobile bottom nav */}
-            <nav className="flex md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200">
+            <nav aria-label="移动端导航" className="flex md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200">
                 {navItems.map(({ path, label, icon: Icon }) => {
                     const active = pathname === path;
                     return (
