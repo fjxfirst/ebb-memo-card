@@ -112,7 +112,8 @@ export function useStudy() {
           if (status) acc[id] = status;
           return acc;
         }, {});
-        applySessionRatings(ratings, now);
+        const remainingEasyIds = sessionState.easyCardIds.filter(id => id !== cardId);
+        applySessionRatings(ratings, now, remainingEasyIds);
       }
       setSessionState({
         ...EMPTY_SESSION_STATE,
@@ -129,7 +130,8 @@ export function useStudy() {
         acc[id] = updated.cardWorstRatings[id] ?? 'good';
         return acc;
       }, {});
-      applySessionRatings(ratings, now);
+      // 会话完成，所有剩余卡片标记为已掌握
+      applySessionRatings(ratings, now, updated.allSessionCardIds);
       setSessionState({
         ...EMPTY_SESSION_STATE,
         completedStats: {
@@ -165,12 +167,13 @@ export function useStudy() {
 
   const finalizeSession = useCallback((state: SessionState) => {
     const now = Date.now();
+    // 状态保留最差评分用于显示，但所有卡片标记为已掌握（会话完成条件即所有卡片都评过"轻松"）
     const ratings = state.allSessionCardIds.reduce<Record<string, CardStatus>>((acc, cardId) => {
       acc[cardId] = state.cardWorstRatings[cardId] ?? 'good';
       return acc;
     }, {});
 
-    applySessionRatings(ratings, now);
+    applySessionRatings(ratings, now, state.allSessionCardIds);
 
     // 保存完成统计，用于展示完成页面
     setSessionState({
@@ -241,11 +244,12 @@ export function useStudy() {
         if (status) acc[cardId] = status;
         return acc;
       }, {});
-      applySessionRatings(ratings, now);
+      // 中途退出时，仅将已评为"轻松"的卡片标记为已掌握
+      applySessionRatings(ratings, now, sessionState.easyCardIds);
     }
 
     setSessionState(EMPTY_SESSION_STATE);
-  }, [applySessionRatings, sessionState.cardWorstRatings, setSessionState]);
+  }, [applySessionRatings, sessionState.cardWorstRatings, sessionState.easyCardIds, setSessionState]);
 
   const getProgress = useCallback(() => {
     // 如果有完成统计，优先使用（用于显示完成页面）

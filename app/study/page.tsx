@@ -170,22 +170,16 @@ export default function StudyPage() {
             <h2 className="text-gray-800 mb-2 text-lg font-medium">今日学习完成！</h2>
             {
               progress.easyCount === progress.total && progress.easyCount > 0
-              && <p className="text-gray-500">太棒了！本次会话中的所有卡片都已掌握。</p>
+              && <p className="text-gray-500">太棒了！本次学习的所有卡片都已掌握。</p>
             }
           </div>
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm w-full max-w-sm">
-            <div className="flex justify-around">
+            <div className="flex justify-center">
               <div className="text-center">
                 <div className="text-2xl text-indigo-600 font-bold">
                   {progress.easyCount}
                 </div>
-                <div className="text-xs text-gray-400 mt-1">已掌握</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl text-green-600 font-bold">
-                  {progress.total}
-                </div>
-                <div className="text-xs text-gray-400 mt-1">本次总计</div>
+                <div className="text-xs text-gray-400 mt-1">本次已掌握</div>
               </div>
             </div>
           </div>

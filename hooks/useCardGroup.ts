@@ -50,7 +50,7 @@ export function useCardGroup() {
 
   const getCardGroupStats = (externalCards?: Card[]) => {
     const sourceCards = externalCards ?? cards;
-    const masteredCount = sourceCards.filter(card => card.status === 'easy').length;
+    const masteredCount = sourceCards.filter(card => card.mastered).length;
     const dueTodayCount = getTodayDueReviewCount();
     return {
       totalCards: sourceCards.length,

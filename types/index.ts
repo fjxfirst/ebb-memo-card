@@ -9,6 +9,7 @@ export interface Card {
   nextReviewAt: number | null;
   reviewCount: number;
   lastReviewedAt: number | null;
+  mastered: boolean;
 }
 
 export interface CardGroup {

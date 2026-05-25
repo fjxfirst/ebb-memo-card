@@ -146,7 +146,7 @@ export default function CreatePage() {
             className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-xl hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <BookOpen className="w-5 h-5" />
-            保持并开始学习
+            保存并开始学习
           </button>
         </div>
 

@@ -15,7 +15,7 @@ import { useStudy } from '@/hooks/useStudy';
 export default function ProfilePage() {
   const router = useRouter();
   const { cards, deleteCard, isLoaded, maxCapacity } = useCards();
-  const { startPracticeSession } = useStudy();
+  const { startPracticeSession, removeCardFromActiveSession } = useStudy();
   const { user, getCardGroupStats, isFullyLoaded } = useCardGroup();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [message, setMessage] = useState<ToastMessage | null>(null);
@@ -41,6 +41,8 @@ export default function ProfilePage() {
 
   function handleDeleteConfirm() {
     if (!deletingId) return;
+    // 先从活跃学习会话中移除该卡片，再从卡片列表中删除
+    removeCardFromActiveSession(deletingId);
     deleteCard(deletingId);
     setDeletingId(null);
   }

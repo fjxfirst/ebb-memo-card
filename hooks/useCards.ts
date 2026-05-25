@@ -35,11 +35,12 @@ export function useCards() {
       front: normalizedFront,
       back: normalizedBack,
       createdAt: Date.now(),
-      // 新建卡片保持四态中的默认状态，并通过 reviewCount=0 + nextReviewAt=null 标识“未学习”。
+      // 新建卡片保持四态中的默认状态，并通过 reviewCount=0 + nextReviewAt=null 标识"未学习"。
       status: INITIAL_NEW_CARD_STATUS,
       nextReviewAt: null,
       reviewCount: 0,
       lastReviewedAt: null,
+      mastered: false,
     };
 
     setCards([...cards, newCard]);
@@ -56,8 +57,9 @@ export function useCards() {
     setCards(prevCards => prevCards.filter(card => card.id !== id));
   }, [setCards]);
 
-  const applySessionRatings = useCallback((ratings: Record<string, CardStatus>, ratedAt = Date.now()) => {
+  const applySessionRatings = useCallback((ratings: Record<string, CardStatus>, ratedAt = Date.now(), masteredIds?: string[]) => {
     const ratingMap = new Map(Object.entries(ratings));
+    const masteredSet = new Set(masteredIds ?? []);
     if (ratingMap.size === 0) return;
 
     setCards(prevCards => prevCards.map(card => {
@@ -70,6 +72,8 @@ export function useCards() {
         reviewCount: card.reviewCount + 1,
         lastReviewedAt: ratedAt,
         nextReviewAt: calculateNextReviewTime(status, ratedAt),
+        // 如果在已掌握列表中则标记为 mastered，否则保持原值
+        mastered: masteredSet.has(card.id) ? true : card.mastered,
       };
     }));
   }, [setCards]);
@@ -111,6 +115,7 @@ export function useCards() {
         reviewCount: 0,
         nextReviewAt: null,
         lastReviewedAt: null,
+        mastered: false,
       };
     }));
 
