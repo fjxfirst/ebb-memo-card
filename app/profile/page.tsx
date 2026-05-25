@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Layers, PlusCircle, BookOpen, Zap } from 'lucide-react';
+import { User, Layers, PlusCircle, BookOpen, Zap, Info } from 'lucide-react';
 import Layout from '@/components/Layout';
 import CardListItem from '@/components/CardListItem';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -20,7 +20,7 @@ export default function ProfilePage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [message, setMessage] = useState<ToastMessage | null>(null);
 
-  const stats = getCardGroupStats();
+  const stats = getCardGroupStats(cards);
 
   const clearMessage = () => setMessage(null);
 
@@ -36,7 +36,7 @@ export default function ProfilePage() {
 
   // 编辑卡片：跳转到编辑页面
   function handleEdit(id: string) {
-    router.push(`/edit?id=${id}`);
+    router.push(`/edit?id=${id}&from=profile`);
   }
 
   function handleDeleteConfirm() {
@@ -79,6 +79,16 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
+
+        {/* Local storage tip */}
+        {cards.length > 0 && (
+          <div className="bg-blue-50/80 border border-blue-100 rounded-xl p-4 flex items-start gap-3">
+            <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <div className="text-sm text-blue-800 leading-relaxed">
+              温馨提示：当前所有数据均保存在您的本地浏览器中，暂不支持跨设备同步。清理浏览器缓存会导致数据丢失，请谨慎操作。
+            </div>
+          </div>
+        )}
 
         {/* Card set summary */}
         <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
@@ -146,7 +156,7 @@ export default function ProfilePage() {
               </Link>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {cards.map((card) => (
                 <CardListItem
                   key={card.id}

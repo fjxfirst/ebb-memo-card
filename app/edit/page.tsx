@@ -69,6 +69,8 @@ function EditPageContent() {
     // 保存成功，根据来源决定返回目标
     if (fromSource === 'study') {
       router.replace('/study');
+    } else if (fromSource === 'profile') {
+      router.replace('/profile');
     } else {
       router.replace('/');
     }

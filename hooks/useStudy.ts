@@ -16,7 +16,7 @@ import {
 } from '@/utils/studySession';
 
 export function useStudy() {
-  const { cards, applySessionRatings, isLoaded: cardsLoaded } = useCards();
+  const { cards, applySessionRatings, deleteCard, isLoaded: cardsLoaded } = useCards();
   const { value: sessionState, setValue: setSessionState, isLoaded: sessionLoaded } = useStorage<SessionState>(
     StorageKeys.SESSION_STATE,
     EMPTY_SESSION_STATE
@@ -103,17 +103,45 @@ export function useStudy() {
 
     // 如果所有卡片都删完了，设置完成统计
     if (newAllSessionCardIds.length === 0) {
+      // 仍需将已评分的卡片持久化
+      const ratedCardIds = Object.keys(sessionState.cardWorstRatings).filter(id => id !== cardId);
+      if (ratedCardIds.length > 0) {
+        const now = Date.now();
+        const ratings = ratedCardIds.reduce<Record<string, CardStatus>>((acc, id) => {
+          const status = sessionState.cardWorstRatings[id];
+          if (status) acc[id] = status;
+          return acc;
+        }, {});
+        applySessionRatings(ratings, now);
+      }
       setSessionState({
         ...EMPTY_SESSION_STATE,
         completedStats: {
           easyCount: sessionState.easyCardIds.filter(id => id !== cardId).length,
           total: sessionState.allSessionCardIds.length,
+          cardIds: sessionState.allSessionCardIds.filter(id => id !== cardId),
+        },
+      });
+    } else if (isSessionCompleteByRule(updated)) {
+      // 删除卡片后剩余卡片全部已掌握，正常结束会话并持久化评分
+      const now = Date.now();
+      const ratings = updated.allSessionCardIds.reduce<Record<string, CardStatus>>((acc, id) => {
+        acc[id] = updated.cardWorstRatings[id] ?? 'good';
+        return acc;
+      }, {});
+      applySessionRatings(ratings, now);
+      setSessionState({
+        ...EMPTY_SESSION_STATE,
+        completedStats: {
+          easyCount: updated.easyCardIds.length,
+          total: updated.allSessionCardIds.length,
+          cardIds: updated.allSessionCardIds,
         },
       });
     } else {
       setSessionState(updated);
     }
-  }, [sessionState, setSessionState]);
+  }, [sessionState, setSessionState, applySessionRatings]);
 
   const getCurrentCard = useCallback((): Card | null => {
     if (!isStudying || sessionState.activeWindowIds.length === 0) {
@@ -150,6 +178,7 @@ export function useStudy() {
       completedStats: {
         easyCount: state.easyCardIds.length,
         total: state.allSessionCardIds.length,
+        cardIds: state.allSessionCardIds,
       },
     });
   }, [applySessionRatings, setSessionState]);
@@ -191,7 +220,15 @@ export function useStudy() {
     }
 
     if (!nextCard(nextState)) {
-      setSessionState(nextState);
+      // 无法前进到下一张卡片，尝试回绕到第一张未评分的卡片
+      const unratedIndex = nextState.activeWindowIds.findIndex(
+        id => !nextState.roundRatings[id]
+      );
+      if (unratedIndex !== -1 && unratedIndex !== nextState.currentCardIndex) {
+        setSessionState({ ...nextState, currentCardIndex: unratedIndex });
+      } else {
+        setSessionState(nextState);
+      }
     }
   }, [advanceRound, nextCard, sessionState, setSessionState]);
 
@@ -246,11 +283,27 @@ export function useStudy() {
     return nextCard(sessionState);
   }, [nextCard, sessionState]);
 
+  // "再学一次"：用完成会话中的卡片 ID 重新创建学习会话（跳过已删除的卡片）
+  const restartCompletedSession = useCallback(() => {
+    const completedCardIds = sessionState.completedStats?.cardIds;
+    if (!completedCardIds || completedCardIds.length === 0) return false;
+
+    // 过滤掉已不存在的卡片（学习过程中被删除的）
+    const existingCardIds = completedCardIds.filter(id => cards.some(card => card.id === id));
+    if (existingCardIds.length === 0) return false;
+
+    setSessionState(createSessionState(existingCardIds));
+    return true;
+  }, [cards, sessionState.completedStats, setSessionState]);
+
   return {
+    cards,
+    deleteCard,
     isStudying,
     isLoaded: cardsLoaded && sessionLoaded,
     startSession,
     startPracticeSession,
+    restartCompletedSession,
     removeCardFromActiveSession,
     getCurrentCard,
     nextCard: toNextCard,

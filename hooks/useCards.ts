@@ -5,7 +5,7 @@ import { Card, CardStatus, SessionState } from '@/types';
 import { useStorage } from './useStorage';
 import { generateUUID } from '@/utils/uuid';
 import { calculateNextReviewTime } from '@/utils/ebbinghaus';
-import { StorageKeys, removeCardFromSession, getItem } from '@/utils/storage';
+import { StorageKeys, removeCardFromSession, resetCardInSession, getItem } from '@/utils/storage';
 
 const MAX_CAPACITY = 20; // 项目允许创建卡片的最大数量
 const INITIAL_NEW_CARD_STATUS: CardStatus = 'good';
@@ -60,7 +60,7 @@ export function useCards() {
     const ratingMap = new Map(Object.entries(ratings));
     if (ratingMap.size === 0) return;
 
-    setCards(cards.map(card => {
+    setCards(prevCards => prevCards.map(card => {
       const status = ratingMap.get(card.id);
       if (!status) return card;
 
@@ -72,7 +72,7 @@ export function useCards() {
         nextReviewAt: calculateNextReviewTime(status, ratedAt),
       };
     }));
-  }, [cards, setCards]);
+  }, [setCards]);
 
   const applySessionRating = useCallback((id: string, status: CardStatus, ratedAt = Date.now()) => {
     applySessionRatings({ [id]: status }, ratedAt);
@@ -97,26 +97,12 @@ export function useCards() {
     // 比较 trim 后的内容是否有实际变更
     const hasChanged = target.front !== trimmedFront || target.back !== trimmedBack;
 
-    // 检查卡片是否在活跃学习会话中
-    const session = getItem<SessionState>(StorageKeys.SESSION_STATE);
-    const inActiveSession = hasChanged && session?.isActive && session.allSessionCardIds.includes(id);
+    // 内容未变更：不触发任何重置（FR-009）
+    if (!hasChanged) return true;
 
+    // 内容有变更：始终重置学习状态为"未学习"
     setCards(cards.map(card => {
       if (card.id !== id) return card;
-
-      // 内容未变更：仅返回原卡片，不触发任何重置（FR-009）
-      if (!hasChanged) return card;
-
-      // 在活跃会话中：仅更新内容，保留学习状态，卡片继续留在会话中
-      if (inActiveSession) {
-        return {
-          ...card,
-          front: trimmedFront,
-          back: trimmedBack,
-        };
-      }
-
-      // 不在会话中且内容有变更：重置学习状态为"未学习"（FR-007）
       return {
         ...card,
         front: trimmedFront,
@@ -128,8 +114,15 @@ export function useCards() {
       };
     }));
 
-    // 不在活跃会话中，内容变更时清理会话记录（FR-010）
-    if (hasChanged && !inActiveSession) {
+    // 检查卡片是否在活跃学习会话中
+    const session = getItem<SessionState>(StorageKeys.SESSION_STATE);
+    const inActiveSession = session?.isActive && session.allSessionCardIds.includes(id);
+
+    if (inActiveSession) {
+      // 在活跃会话中：重置卡片在会话中的进度（从 easyCardIds 移除，放回待学列表）
+      resetCardInSession(id);
+    } else {
+      // 不在活跃会话中：清理会话记录（FR-010）
       removeCardFromSession(id);
     }
 

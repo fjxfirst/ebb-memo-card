@@ -29,6 +29,7 @@ export interface User {
 export interface CompletedStats {
   easyCount: number;
   total: number;
+  cardIds: string[]; // 完成会话时的卡片 ID 列表，用于"再学一次"
 }
 
 export interface SessionState {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { CardGroup, User } from '@/types';
+import { Card, CardGroup, User } from '@/types';
 import { useStorage } from './useStorage';
 import { useCards } from './useCards';
 import { generateUUID } from '@/utils/uuid';
@@ -48,14 +48,15 @@ export function useCardGroup() {
     }
   }, [setUser, user.id, userLoaded]);
 
-  const getCardGroupStats = () => {
-    const masteredCount = cards.filter(card => card.status === 'easy').length;
+  const getCardGroupStats = (externalCards?: Card[]) => {
+    const sourceCards = externalCards ?? cards;
+    const masteredCount = sourceCards.filter(card => card.status === 'easy').length;
     const dueTodayCount = getTodayDueReviewCount();
     return {
-      totalCards: cards.length,
+      totalCards: sourceCards.length,
       masteredCount,
       dueTodayCount,
-      remainingCount: cards.length - masteredCount,
+      remainingCount: sourceCards.length - masteredCount,
     };
   };
 

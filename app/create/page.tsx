@@ -47,7 +47,7 @@ export default function CreatePage() {
     if (handleCreateCard()) {
       setFront('');
       setBack('');
-      showMsg('success', '卡片已保存！继续创建下一张。');
+      showMsg('success', '卡片已保存！');
     }
   }
 

@@ -100,3 +100,45 @@ export function removeCardFromSession(cardId: string): SessionState | null {
   setItem(StorageKeys.SESSION_STATE, updated);
   return updated;
 }
+
+/**
+ * 在当前学习会话中重置指定卡片的进度（编辑后重置为“未学习”时调用）
+ * 保留卡片在会话中，但从 easyCardIds 移除并放回待学列表
+ */
+export function resetCardInSession(cardId: string): SessionState | null {
+  const session = getItem<SessionState>(StorageKeys.SESSION_STATE);
+  if (!session || !session.isActive) return null;
+
+  const inSession = session.allSessionCardIds.includes(cardId);
+  if (!inSession) return null;
+
+  // 从 easyCardIds 移除
+  const newEasyCardIds = session.easyCardIds.filter(id => id !== cardId);
+
+  // 从 roundRatings 和 cardWorstRatings 中移除
+  const newRoundRatings = Object.fromEntries(
+    Object.entries(session.roundRatings).filter(([id]) => id !== cardId)
+  );
+  const newCardWorstRatings = Object.fromEntries(
+    Object.entries(session.cardWorstRatings).filter(([id]) => id !== cardId)
+  );
+
+  // 如果卡片不在 activeWindowIds 且不在 pendingIds，放回 pendingIds
+  const inActive = session.activeWindowIds.includes(cardId);
+  const inPending = session.pendingIds.includes(cardId);
+  const newPendingIds = [...session.pendingIds];
+  if (!inActive && !inPending) {
+    newPendingIds.push(cardId);
+  }
+
+  const updated: SessionState = {
+    ...session,
+    easyCardIds: newEasyCardIds,
+    pendingIds: newPendingIds,
+    roundRatings: newRoundRatings,
+    cardWorstRatings: newCardWorstRatings,
+  };
+
+  setItem(StorageKeys.SESSION_STATE, updated);
+  return updated;
+}

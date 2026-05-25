@@ -8,7 +8,6 @@ import Layout from '@/components/Layout';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import StudyCardActions from '@/components/StudyCardActions';
 import { useStudy } from '@/hooks/useStudy';
-import { useCards } from '@/hooks/useCards';
 import { CardStatus } from '@/types';
 
 type Rating = 'forgot' | 'hard' | 'good' | 'easy';
@@ -30,8 +29,8 @@ const RATING_CONFIG: {
 
 export default function StudyPage() {
   const router = useRouter();
-  const { getCurrentCard, startSession, handleRate, endSession, getProgress, isStudying, isLoaded, isSessionComplete, getDueCardIds, sessionState, removeCardFromActiveSession } = useStudy();
-  const { cards, deleteCard, isLoaded: cardsLoaded } = useCards();
+  const { getCurrentCard, startSession, handleRate, endSession, getProgress, isStudying, isLoaded, isSessionComplete, getDueCardIds, sessionState, removeCardFromActiveSession, cards, deleteCard, restartCompletedSession } = useStudy();
+  const cardsLoaded = isLoaded;
   const [isFlipped, setIsFlipped] = useState(false);
   const [animating, setAnimating] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -65,11 +64,18 @@ export default function StudyPage() {
   useEffect(() => {
     if (!cardsLoaded || cards.length === 0) return;
     
-    // 如果会话已完成（显示完成页面），不自动重新开始
-    if (sessionState.completedStats) return;
-    
-    // 检测是否有新卡片添加：比较当前可学习卡片数量与会话中卡片数量
+    // 检测是否有待学习的卡片
     const currentDueIds = getDueCardIds();
+
+    // 如果会话已完成（显示完成页面），检查是否有新的待学习卡片
+    if (sessionState.completedStats) {
+      // 有新的待学习卡片时，强制启动新会话
+      if (currentDueIds.length > 0) {
+        startSession(true);
+      }
+      return;
+    }
+
     const sessionCardCount = sessionState.allSessionCardIds.length;
     
     // 如果有新卡片添加，强制重新开始会话
@@ -116,7 +122,7 @@ export default function StudyPage() {
   };
 
   const handleRestart = () => {
-    startSession(true);  // 强制重新开始
+    restartCompletedSession();
     setIsFlipped(false);
   };
 
