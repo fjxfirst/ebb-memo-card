@@ -1,51 +1,19 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Layers, PlusCircle, BookOpen, Zap, Info } from 'lucide-react';
+import { User, Layers, PlusCircle, BookOpen, List, Info, MessageSquarePlus } from 'lucide-react';
 import Layout from '@/components/Layout';
-import CardListItem from '@/components/CardListItem';
-import ConfirmDialog from '@/components/ConfirmDialog';
-import Toast, { ToastMessage } from '@/components/Toast';
 import { useCards } from '@/hooks/useCards';
 import { useCardGroup } from '@/hooks/useCardGroup';
-import { useStudy } from '@/hooks/useStudy';
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { cards, deleteCard, isLoaded, maxCapacity } = useCards();
-  const { startPracticeSession, removeCardFromActiveSession } = useStudy();
+  const { cards, isLoaded, maxCapacity } = useCards();
   const { user, getCardGroupStats, isFullyLoaded } = useCardGroup();
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [message, setMessage] = useState<ToastMessage | null>(null);
 
   const stats = getCardGroupStats(cards);
 
-  const clearMessage = () => setMessage(null);
-
-  // 处理做练习按钮点击
-  function handleStartPractice() {
-    const result = startPracticeSession();
-    if (!result.success) {
-      setMessage({ type: 'error', text: '没有可练习的卡片' });
-      return;
-    }
-    router.push('/study');
-  }
-
-  // 编辑卡片：跳转到编辑页面
-  function handleEdit(id: string) {
-    router.push(`/edit?id=${id}&from=profile`);
-  }
-
-  function handleDeleteConfirm() {
-    if (!deletingId) return;
-    // 先从活跃学习会话中移除该卡片，再从卡片列表中删除
-    removeCardFromActiveSession(deletingId);
-    deleteCard(deletingId);
-    setDeletingId(null);
-  }
 
   if (!isLoaded || !isFullyLoaded) {
     return (
@@ -60,15 +28,6 @@ export default function ProfilePage() {
   return (
     <Layout>
       <div className="space-y-6">
-        {deletingId && (
-          <ConfirmDialog
-            onConfirm={handleDeleteConfirm}
-            onCancel={() => setDeletingId(null)}
-          />
-        )}
-
-        <Toast message={message} onClose={clearMessage} />
-
         {/* User info */}
         <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-6 text-white">
           <div className="flex items-center gap-4">
@@ -121,56 +80,35 @@ export default function ProfilePage() {
               <div className="text-xs text-gray-400">剩余容量</div>
             </div>
           </div>
-          {cards.length > 0 && (
-            <Link
-              href="/study"
-              className="mt-4 flex items-center justify-center gap-2 w-full bg-indigo-600 text-white py-2.5 rounded-xl hover:bg-indigo-700 transition-colors"
-            >
-              <BookOpen className="w-4 h-4" />
-              开始学习
-            </Link>
-          )}
-        </div>
-
-        {/* Card list */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-gray-700 font-medium">卡片列表</h2>
+          <div className="mt-4 flex flex-col sm:flex-row gap-3">
             {cards.length > 0 && (
-              <button onClick={handleStartPractice} className="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer">
-                <Zap className="w-4 h-4" />
-                做练习
-              </button>
-            )}
-          </div>
-          {cards.length === 0 ? (
-            <div className="bg-white rounded-2xl p-10 text-center border border-gray-100 shadow-sm">
-              <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Layers className="w-7 h-7 text-gray-400" />
-              </div>
-              <p className="text-gray-500 mb-4">还没有卡片，快去创建第一张吧！</p>
               <Link
-                href="/create"
-                className="inline-flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl hover:bg-indigo-700 transition-colors"
+                href="/study"
+                className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white py-2.5 rounded-xl hover:bg-indigo-700 transition-colors"
               >
-                <PlusCircle className="w-4 h-4" />
-                创建卡片
+                <BookOpen className="w-4 h-4" />
+                开始学习
               </Link>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {cards.map((card) => (
-                <CardListItem
-                  key={card.id}
-                  card={card}
-                  onDelete={(id) => setDeletingId(id)}
-                  onEdit={handleEdit}
-                />
-              ))}
-            </div>
-          )}
+            )}
+            <button
+              onClick={() => router.push('/cards')}
+              className="flex-1 flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 py-2.5 rounded-xl hover:bg-indigo-50 transition-colors cursor-pointer"
+            >
+              <List className="w-4 h-4" />
+              卡片管理
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* 悬浮意见反馈按钮 */}
+      <Link
+        href="/feedback"
+        className="fixed right-4 bottom-24 md:bottom-8 z-40 flex items-center gap-2 bg-indigo-600 text-white px-4 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-colors"
+      >
+        <MessageSquarePlus className="w-5 h-5" />
+        <span className="text-sm font-medium">意见反馈</span>
+      </Link>
     </Layout>
   );
 }

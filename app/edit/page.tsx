@@ -71,6 +71,8 @@ function EditPageContent() {
       router.replace('/study');
     } else if (fromSource === 'profile') {
       router.replace('/profile');
+    } else if (fromSource === 'cards') {
+      router.replace('/cards');
     } else {
       router.replace('/');
     }
