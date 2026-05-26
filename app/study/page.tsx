@@ -207,7 +207,7 @@ export default function StudyPage() {
   // Active study
   return (
     <Layout>
-      <div className="max-w-2xl mx-auto space-y-6">
+      <div className="flex flex-col h-[calc(100dvh-12.5rem)] md:h-[calc(100dvh-8rem)] max-w-2xl mx-auto w-full gap-4">
         {showDeleteConfirm && (
           <ConfirmDialog
             onConfirm={confirmDeleteCard}
@@ -215,33 +215,34 @@ export default function StudyPage() {
           />
         )}
 
-        {/* Progress */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-gray-500">
-              学习进度
-            </span>
-            <span className="text-gray-500">
-              已掌握 {progress.easyCount}/{progress.total}
-            </span>
+        {/* Progress & Card Actions - same row */}
+        <div className="flex items-center justify-between gap-1 flex-shrink-0">
+          <div className="flex-1">
+            <div className="w-full bg-gray-200 rounded-full h-6 flex overflow-hidden text-xs font-medium">
+              {progress.easyCount > 0 && (
+                <div
+                  className="bg-green-500 flex items-center justify-center transition-all duration-500 text-white min-w-[24px]"
+                  style={{ width: `${(progress.easyCount / progress.total) * 100}%` }}
+                >
+                  {progress.easyCount}
+                </div>
+              )}
+              {progress.easyCount < progress.total && (
+                <div className="flex-1 text-gray-500 flex items-center justify-center transition-all duration-500">
+                  {progress.total - progress.easyCount}
+                </div>
+              )}
+            </div>
           </div>
-          <div className="w-full bg-gray-100 rounded-full h-2">
-            <div
-              className="h-2 rounded-full bg-green-500 transition-all duration-500"
-              style={{ width: `${(progress.easyCount / progress.total) * 100}%` }}
-            />
+          <div className="flex-shrink-0">
+            <StudyCardActions onEdit={handleEditCard} onDelete={handleDeleteCard} />
           </div>
         </div>
 
-        {/* StudyCardActions - 位于卡片右上方，不随卡片翻转 */}
-        <div className="flex justify-end">
-          <StudyCardActions onEdit={handleEditCard} onDelete={handleDeleteCard} />
-        </div>
-
-        {/* Card */}
+        {/* Card - fills remaining space */}
         <div
-          className="relative cursor-pointer"
-          style={{ perspective: '1000px', height: '320px' }}
+          className="flex-1 relative min-h-0 cursor-pointer"
+          style={{ perspective: '1000px' }}
           onClick={handleFlip}
         >
           <div
@@ -249,25 +250,20 @@ export default function StudyPage() {
               transformStyle: 'preserve-3d',
               transition: 'transform 0.5s',
               transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-              position: 'relative',
-              width: '100%',
-              height: '320px',
             }}
+            className="absolute inset-0 w-full h-full"
           >
             {/* Front */}
             <div
               style={{
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
               }}
-              className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 flex flex-col"
+              className="absolute inset-0 bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 flex flex-col"
             >
-              <div className="text-xs text-indigo-400 mb-4 uppercase tracking-wider text-center flex-shrink-0">正面 · 问题</div>
-              <div className="flex-1 overflow-y-auto min-h-0 flex items-center justify-center">
-                <p className="text-gray-900 text-center whitespace-pre-wrap text-lg leading-relaxed break-words">
+              <div className="text-xs text-indigo-400 mb-3 uppercase tracking-wider text-center flex-shrink-0">正面 · 问题</div>
+              <div className="flex-1 overflow-y-auto w-full flex flex-col justify-center min-h-0">
+                <p className="text-gray-900 text-center whitespace-pre-wrap m-auto w-full text-lg leading-relaxed break-words">
                   {currentCard.front}
                 </p>
               </div>
@@ -279,15 +275,12 @@ export default function StudyPage() {
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
                 transform: 'rotateY(180deg)',
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
               }}
-              className="bg-indigo-50 rounded-2xl border border-indigo-100 shadow-sm p-8 flex flex-col"
+              className="absolute inset-0 bg-indigo-50 rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6 flex flex-col"
             >
-              <div className="text-xs text-indigo-400 mb-4 uppercase tracking-wider text-center flex-shrink-0">背面 · 答案</div>
-              <div className="flex-1 overflow-y-auto min-h-0">
-                <p className="text-gray-900 text-center whitespace-pre-wrap text-lg leading-relaxed break-words">
+              <div className="text-xs text-indigo-400 mb-3 uppercase tracking-wider text-center flex-shrink-0">背面 · 答案</div>
+              <div className="flex-1 overflow-y-auto w-full min-h-0">
+                <p className="text-gray-900 whitespace-pre-wrap w-full text-lg leading-relaxed break-words">
                   {currentCard.back}
                 </p>
               </div>
@@ -295,33 +288,35 @@ export default function StudyPage() {
           </div>
         </div>
 
-        {/* Action area */}
-        {!isFlipped ? (
-          <button
-            onClick={handleFlip}
-            className="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white py-4 rounded-2xl hover:bg-indigo-700 transition-colors"
-          >
-            <ArrowRight className="w-5 h-5" />
-            显示答案
-          </button>
-        ) : (
-          <div className="space-y-3">
-            <p className="text-center text-sm text-gray-500">根据你的记忆效果评级</p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {RATING_CONFIG.map(({ label, status, days, bg, hover, text }) => (
-                <button
-                  key={label}
-                  onClick={() => onRate(status)}
-                  disabled={animating}
-                  className={`flex flex-col items-center gap-1 py-3 px-2 rounded-2xl ${bg} ${hover} ${text} transition-colors disabled:opacity-50`}
-                >
-                  <span className="font-semibold">{label}</span>
-                  <span className="text-xs opacity-80">{days}</span>
-                </button>
-              ))}
+        {/* Action area - fixed height */}
+        <div className="flex-shrink-0 h-[148px] sm:h-[100px] flex flex-col justify-end">
+          {!isFlipped ? (
+            <button
+              onClick={handleFlip}
+              className="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white py-4 rounded-2xl hover:bg-indigo-700 transition-colors"
+            >
+              <ArrowRight className="w-5 h-5" />
+              显示答案
+            </button>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-center text-xs text-gray-500">根据你的记忆效果评级</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {RATING_CONFIG.map(({ label, status, days, bg, hover, text }) => (
+                  <button
+                    key={label}
+                    onClick={() => onRate(status)}
+                    disabled={animating}
+                    className={`flex flex-col items-center gap-0.5 py-2.5 px-2 rounded-2xl ${bg} ${hover} ${text} transition-colors disabled:opacity-50`}
+                  >
+                    <span className="font-semibold">{label}</span>
+                    <span className="text-xs opacity-80">{days}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </Layout>
   );

@@ -70,7 +70,7 @@ export default function CreatePage() {
 
   return (
     <Layout>
-      <div className="max-w-2xl mx-auto space-y-6">
+      <div className="max-w-2xl mx-auto space-y-4">
         <div>
           <h1 className="text-gray-900 text-xl font-medium">新建记忆卡片</h1>
           <p className="text-gray-500 text-sm mt-1">正面写问题或提示，背面写答案或详解</p>
@@ -102,13 +102,13 @@ export default function CreatePage() {
         <Toast message={message} onClose={clearMessage} />
 
         {/* Form */}
-        <div className="space-y-4">
-          <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
-            <label className="block text-gray-700 mb-2 font-medium">
+        <div className="space-y-3">
+          <div className="bg-white rounded-xl p-3 border border-gray-100 shadow-sm text-[0px]">
+            <label className="block text-gray-700 mb-1 text-sm font-medium">
               正面（问题 / 提示）
             </label>
             <textarea
-              className="w-full min-h-[120px] p-3 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-gray-800 placeholder:text-gray-400"
+              className="w-full min-h-[120px] p-3 bg-gray-50 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-base text-gray-800 placeholder:text-gray-400"
               placeholder="例如：什么是艾宾浩斯遗忘曲线？"
               value={front}
               onChange={(e) => setFront(e.target.value)}
@@ -116,12 +116,12 @@ export default function CreatePage() {
             />
           </div>
 
-          <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
-            <label className="block text-gray-700 mb-2 font-medium">
+          <div className="bg-white rounded-xl p-3 border border-gray-100 shadow-sm text-[0px]">
+            <label className="block text-gray-700 mb-1 text-sm font-medium">
               背面（答案 / 详解）
             </label>
             <textarea
-              className="w-full min-h-[120px] p-3 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-gray-800 placeholder:text-gray-400"
+              className="w-full min-h-[120px] p-3 bg-gray-50 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-base text-gray-800 placeholder:text-gray-400"
               placeholder="例如：描述记忆随时间流逝而减退的规律，由德国心理学家赫尔曼·艾宾浩斯提出。"
               value={back}
               onChange={(e) => setBack(e.target.value)}
