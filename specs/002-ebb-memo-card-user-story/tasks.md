@@ -1,55 +1,42 @@
----
-
-description: "Task list for EBB Memo Card - 用户故事1"
----
-
 # Tasks: EBB Memo Card - 用户故事1
 
 **Input**: Design documents from `/specs/002-ebb-memo-card-user-story/`
-**Prerequisites**: plan.md, spec.md, data-model.md, research.md, quickstart.md
+**Prerequisites**: `plan.md` (required), `spec.md` (required), `research.md`, `data-model.md`, `quickstart.md`, `contracts/`
 
-**Tests**: Tests are NOT included - feature specification does not explicitly request tests.
+**Tests**: 本规格未显式要求 TDD/自动化测试先行，本任务清单以实现与手工验收为主。
 
-**Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
+**Organization**: 任务按用户故事分组，确保每个故事可独立实现与验证。
 
 ## Format: `[ID] [P?] [Story] Description`
 
-- **[P]**: Can run in parallel (different files, no dependencies)
-- **[Story]**: Which user story this task belongs to (e.g., US1, US2, US3)
-- Include exact file paths in descriptions
-
-## Path Conventions
-
-- **Next.js App Router**: `app/`, `components/`, `hooks/`, `types/`, `utils/`
-- Paths shown below follow the project structure from plan.md
+- **[P]**: 可并行（不同文件、无前置依赖冲突）
+- **[Story]**: 仅用户故事阶段使用（`[US1]` ... `[US6]`）
+- 每条任务描述必须包含明确文件路径
 
 ---
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-**Purpose**: Project initialization and basic structure
+**Purpose**: 为新学习会话规则建立共享类型与纯函数基础
 
-- [X] T001 Create TypeScript type definitions in types/index.ts for Card, CardGroup, User, StudyProgress entities
-- [X] T002 [P] Configure Tailwind CSS responsive breakpoints in tailwind.config.ts (sm: 768px, md: 1024px)
-- [X] T003 [P] Configure ESLint and TypeScript strict mode in next.config.ts
-
-**Checkpoint**: Project structure ready for development
+- [X] T001 定义四态学习模型与会话扩展类型到 `types/index.ts`
+- [X] T002 [P] 补充学习间隔与评级优先级工具函数到 `utils/ebbinghaus.ts`
+- [X] T003 [P] 新增窗口会话纯函数（窗口初始化/轮次重排/补卡）到 `utils/studySession.ts`
+- [X] T004 [P] 更新存储键与会话状态注释约定到 `utils/storage.ts`
 
 ---
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-**Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
+**Purpose**: 完成所有用户故事共享的卡片选择、状态迁移与会话持久化基础能力
 
-**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+**⚠️ CRITICAL**: 本阶段完成前，不开始任一用户故事实现
 
-- [X] T004 Create storage utility in utils/storage.ts with localStorage get/set/remove functions
-- [X] T005 [P] Create UUID generator utility in utils/uuid.ts
-- [X] T006 Create Ebbinghaus interval calculator in utils/ebbinghaus.ts with interval logic: 陌生(1天), 模糊(3天), 掌握(7天)
-- [X] T007 Create useStorage custom hook in hooks/useStorage.ts for localStorage operations
-- [X] T008 [P] Create useCards custom hook in hooks/useCards.ts for Card CRUD operations (create, read, update, delete)
-- [X] T009 Create useStudy custom hook in hooks/useStudy.ts for study session management and progress tracking
-- [X] T010 Create useCardGroup custom hook in hooks/useCardGroup.ts for CardGroup management with 20-card capacity limit
+- [X] T005 重构卡片仓储与选择器（今日待复习/新建未学习）到 `hooks/useCards.ts`
+- [X] T006 [P] 实现旧会话状态到新窗口会话结构的迁移逻辑到 `hooks/useStudy.ts`
+- [X] T007 [P] 重构会话持久化读写与中断恢复字段到 `hooks/useStudy.ts`
+- [X] T008 对齐会话/卡片类型引用与导出到 `types/index.ts` 和 `hooks/useStudy.ts`
+- [X] T009 补充会话状态兜底清理逻辑到 `hooks/useStudy.ts` 和 `utils/storage.ts`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin
 
@@ -57,119 +44,119 @@ description: "Task list for EBB Memo Card - 用户故事1"
 
 ## Phase 3: User Story 1 - 首页浏览 (Priority: P1) 🎯 MVP
 
-**Goal**: 游客可以在不登录的情况下访问首页，阅读功能介绍和使用教程
+**Goal**: 游客在首页理解新版学习机制（四评级 + 单次会话达成规则）并进入创建流程
 
-**Independent Test**: 游客访问首页，可以看到功能介绍和教程，点击引导入口进入创建卡片页面
+**Independent Test**: 游客打开首页可看到功能介绍与教程，点击入口可进入创建页
 
-### Implementation
+### Implementation for User Story 1
 
-- [X] T011 [P] [US1] Create homepage layout in app/page.tsx with hero section, feature introduction, and usage tutorial
-- [X] T012 [US1] Add navigation component with "创建卡片" button linking to /create page
-- [X] T013 [US1] Add responsive styling with Tailwind for mobile/tablet/desktop views
+- [X] T010 [US1] 更新首页学习说明文案（四评级与会话完成条件）到 `app/page.tsx`
+- [X] T011 [US1] 校正首页学习入口文案与路由一致性到 `app/page.tsx`
+- [X] T012 [US1] 对齐首页教程步骤与当前学习页交互术语到 `app/page.tsx`
 
-**Checkpoint**: 首页可以正常访问，游客可以浏览功能介绍并点击引导入口
+**Checkpoint**: User Story 1 可独立演示与验收
 
 ---
 
 ## Phase 4: User Story 2 - 创建卡片 (Priority: P1)
 
-**Goal**: 游客可以创建纯文本记忆卡片，包含正面和背面内容
+**Goal**: 游客可创建卡片并被正确纳入“今日会话候选集合（新建未学习）”
 
-**Independent Test**: 游客创建卡片后，可以在个人中心看到新创建的卡片
+**Independent Test**: 创建卡片成功后，在个人中心可见，并可进入学习会话
 
-### Implementation
+### Implementation for User Story 2
 
-- [X] T014 [P] [US2] Create CardForm component in components/CardForm.tsx with front/back text inputs
-- [X] T015 [US2] Add input validation: front (non-empty, max 1000 chars), back (non-empty, max 2000 chars)
-- [X] T016 [US2] Create create page at app/create/page.tsx with CardForm and "继续创建"/"开始学习" buttons
-- [X] T017 [US2] Integrate useCards hook for saving cards to localStorage
-- [X] T018 [US2] Display card count in create page (e.g., "已使用：12/20")
+- [X] T013 [US2] 更新新建卡片初始学习字段（用于识别“新建未学习”）到 `hooks/useCards.ts`
+- [X] T014 [US2] 对齐创建页提交/继续创建流程与会话数据准备到 `app/create/page.tsx`
+- [X] T015 [US2] 对齐卡片表单校验提示与按钮态到 `components/CardForm.tsx`
+- [X] T016 [US2] 补充创建成功后的学习入口行为到 `app/create/page.tsx`
 
-**Checkpoint**: 游客可以成功创建卡片，并选择继续创建或开始学习
+**Checkpoint**: User Story 2 可独立验收，不依赖其他页面改动
 
 ---
 
 ## Phase 5: User Story 3 - 个人中心 (Priority: P1)
 
-**Goal**: 游客可以在个人中心查看卡组和卡片列表
+**Goal**: 个人中心展示“今日待复习数量”并与会话选卡规则一致
 
-**Independent Test**: 游客进入个人中心，可以看到用户名"游客"、卡组名称、卡片数量和列表
+**Independent Test**: 个人中心可显示游客信息、卡组统计、卡片列表与今日待复习数量
 
-### Implementation
+### Implementation for User Story 3
 
-- [X] T019 [P] [US3] Create CardListItem component in components/CardListItem.tsx for displaying card preview
-- [X] T020 [US3] Create profile page at app/profile/page.tsx showing user name, card group info, and card list
-- [X] T021 [US3] Add card deletion with confirmation dialog (FR-017)
-- [X] T022 [US3] Display mastered count vs total count for the card group
+- [X] T017 [US3] 新增“今日待复习数量”统计选择器到 `hooks/useCardGroup.ts`
+- [X] T018 [US3] 更新个人中心统计面板展示今日待复习数量到 `app/profile/page.tsx`
+- [X] T019 [US3] 更新卡片项展示状态与下次复习信息到 `components/CardListItem.tsx`
+- [X] T020 [US3] 保持删除确认与统计刷新一致到 `components/CardListItem.tsx` 和 `app/profile/page.tsx`
 
-**Checkpoint**: 个人中心可以正确显示卡组和卡片信息，游客可以删除卡片
+**Checkpoint**: User Story 3 可独立验收，统计口径与学习会话一致
 
 ---
 
 ## Phase 6: User Story 4 - 学习模式 (Priority: P1)
 
-**Goal**: 游客可以进行学习，查看卡片正面、翻转查看背面、根据记忆情况评级
+**Goal**: 实现单次学习会话窗口机制（m=5）、按轮重排、补卡与“全部简单才完成”
 
-**Independent Test**: 游客开始学习，看到卡片正面，翻转查看背面，选择评级，系统安排下次复习时间
+**Independent Test**: 学习页可按窗口轮次运行，满足 FR-018 ~ FR-023 的完整行为
 
-### Implementation
+### Implementation for User Story 4
 
-- [X] T023 [P] [US4] Create StudyCard component in components/StudyCard.tsx with front/back flip animation
-- [X] T024 [US4] Create RatingButtons component in components/RatingButtons.tsx with 陌生/模糊/掌握 buttons
-- [X] T025 [US4] Create Progress component in components/Progress.tsx showing "第 X 张，共 Y 张" and mastered count
-- [X] T026 [US4] Create study page at app/study/page.tsx integrating StudyCard, RatingButtons, Progress
-- [X] T027 [US4] Implement card flip animation on "显示答案" button click
-- [X] T028 [US4] Apply Ebbinghaus interval calculator when rating is selected
-- [X] T029 [US4] Implement study progress tracking and "今日学习完成" state
-- [X] T030 [US4] Save study session state to localStorage for interrupt recovery (FR-016)
+- [X] T021 [US4] 实现会话初始集合构建（今日待复习优先 + 新建未学习）到 `hooks/useStudy.ts`
+- [X] T022 [US4] 实现固定窗口 m=5（n<5 时 m=n）的队列初始化到 `hooks/useStudy.ts`
+- [X] T023 [US4] 实现单卡多次评级的最差表现聚合到 `hooks/useStudy.ts`
+- [X] T024 [US4] 接入轮次结束后按“忘记>困难>良好”重排到 `hooks/useStudy.ts` 和 `utils/studySession.ts`
+- [X] T025 [US4] 实现“简单”移出后从未入窗集合按顺序补卡到 `hooks/useStudy.ts`
+- [X] T026 [US4] 实现卡片退出会话时按最差评级计算下次复习时间到 `hooks/useStudy.ts` 和 `hooks/useCards.ts`
+- [X] T027 [US4] 更新评级按钮文案与顺序（忘记/困难/良好/简单）到 `components/RatingButtons.tsx`
+- [X] T028 [US4] 更新学习进度组件以展示窗口轮次信息到 `components/Progress.tsx`
+- [X] T029 [US4] 更新学习页流程（翻卡、评分、轮次切换）到 `app/study/page.tsx`
+- [X] T030 [US4] 实现“仅全部卡片至少一次简单才完成”到 `hooks/useStudy.ts` 和 `app/study/page.tsx`
+- [X] T031 [US4] 补齐中断恢复所需的完整会话快照字段到 `hooks/useStudy.ts`
 
-**Checkpoint**: 学习模式完整可用，游客可以完成完整的学习流程
+**Checkpoint**: User Story 4 可独立验收，单次学习会话规则闭环完成
 
 ---
 
 ## Phase 7: User Story 5 - 容量限制 (Priority: P2)
 
-**Goal**: 游客创建的卡片受卡组容量限制（20张），超出时禁止创建
+**Goal**: 20 张容量限制在创建流程中持续生效并给出清晰反馈
 
-**Independent Test**: 游客在达到20张后，无法再创建新卡片，收到明确提示
+**Independent Test**: 达到 20 张后无法再创建，删除后可恢复创建
 
-### Implementation
+### Implementation for User Story 5
 
-- [X] T031 [US5] Add capacity check in useCards hook before creating new card
-- [X] T032 [US5] Display capacity warning when at 20 cards in create page
-- [X] T033 [US5] Block card creation and show error message when capacity is full
+- [X] T032 [US5] 加固创建上限校验（含继续创建分支）到 `hooks/useCards.ts`
+- [X] T033 [US5] 更新创建页容量提示与禁用态到 `app/create/page.tsx`
+- [X] T034 [US5] 对齐容量错误文案与跳转引导到 `app/create/page.tsx`
 
-**Checkpoint**: 容量限制功能正确，超出20张时阻止创建
+**Checkpoint**: User Story 5 可独立验收，且不破坏 US2
 
 ---
 
 ## Phase 8: User Story 6 - 响应式布局 (Priority: P2)
 
-**Goal**: 页面在手机、平板、桌面设备上都能正常显示
+**Goal**: 新学习交互在手机/平板/桌面下均可稳定操作
 
-**Independent Test**: 使用不同尺寸设备访问时，布局正确适配
+**Independent Test**: 各页面在 <768、768-1024、>1024 下布局与交互可用
 
-### Implementation
+### Implementation for User Story 6
 
-- [X] T034 [P] [US6] Apply Tailwind responsive classes to all page layouts (mobile-first approach)
-- [X] T035 [US6] Ensure touch-friendly controls on mobile (< 768px)
-- [X] T036 [US6] Optimize spacing and typography for tablet (768px-1024px)
-- [X] T037 [US6] Ensure comfortable reading width on desktop (> 1024px)
+- [X] T035 [US6] 调整学习页响应式布局与按钮触达尺寸到 `app/study/page.tsx`
+- [X] T036 [P] [US6] 调整学习卡片在窄屏下的显示与翻转区域到 `components/StudyCard.tsx`
+- [X] T037 [P] [US6] 调整评级按钮在移动端的排版与点击区域到 `components/RatingButtons.tsx`
+- [X] T038 [P] [US6] 调整创建页与个人中心关键区块响应式间距到 `app/create/page.tsx` 和 `app/profile/page.tsx`
 
-**Checkpoint**: 所有页面在手机、平板、桌面浏览器上都能正常显示
+**Checkpoint**: User Story 6 可独立验收，核心流程触屏友好
 
 ---
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-**Purpose**: Improvements that affect multiple user stories
+**Purpose**: 跨故事一致性、文档同步与验收留痕
 
-- [X] T038 [P] Add empty state UI for when no cards exist (first-time user guidance)
-- [X] T039 [P] Add loading states and error handling for localStorage operations
-- [X] T040 Add final responsive layout verification
-- [X] T041 Run quickstart.md validation to verify all features work
-
-**Checkpoint**: 整体功能完善，可以进行最终验证
+- [X] T039 [P] 同步数据模型文档（四态 + 窗口会话字段）到 `specs/002-ebb-memo-card-user-story/data-model.md`
+- [X] T040 [P] 同步快速上手文档的真实目录与命令到 `specs/002-ebb-memo-card-user-story/quickstart.md`
+- [X] T041 [P] 补充学习流验收清单（FR-018~FR-023）到 `specs/002-ebb-memo-card-user-story/checklists/learning-flow.md`
+- [X] T042 记录实现后手工验收结果与已知限制到 `specs/002-ebb-memo-card-user-story/tasks.md`
 
 ---
 
@@ -177,46 +164,84 @@ description: "Task list for EBB Memo Card - 用户故事1"
 
 ### Phase Dependencies
 
-- **Setup (Phase 1)**: No dependencies - can start immediately
-- **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
-- **User Stories (Phase 3-8)**: All depend on Foundational phase completion
-  - User stories can then proceed in parallel (if staffed)
-  - Or sequentially in priority order (P1 → P2)
-- **Polish (Phase 9)**: Depends on all user stories being complete
+- **Phase 1 (Setup)**: 无依赖，可立即开始
+- **Phase 2 (Foundational)**: 依赖 Phase 1，阻塞全部用户故事
+- **Phase 3-8 (User Stories)**: 均依赖 Phase 2 完成
+- **Phase 9 (Polish)**: 依赖目标用户故事完成
 
 ### User Story Dependencies
 
-- **US1 (P1)**: Can start after Foundational - No dependencies on other stories
-- **US2 (P1)**: Can start after Foundational - No dependencies on other stories
-- **US3 (P1)**: Can start after Foundational - No dependencies on other stories
-- **US4 (P1)**: Can start after Foundational - No dependencies on other stories
-- **US5 (P2)**: Can start after Foundational - No dependencies on other stories
-- **US6 (P2)**: Can start after Foundational - No dependencies on other stories
+- **US1**: 仅依赖 Foundational
+- **US2**: 仅依赖 Foundational
+- **US3**: 依赖 Foundational，建议在 US2 后执行以便有真实数据验证
+- **US4**: 依赖 Foundational，建议在 US2 后执行
+- **US5**: 依赖 US2
+- **US6**: 依赖 US1~US4 基础页面稳定后执行
 
-### Within Each User Story
+### Recommended Completion Order
 
-- Core types and hooks before UI components
-- UI components before page integration
-- Page integration before polish
-
-### Parallel Opportunities
-
-- All Setup tasks marked [P] can run in parallel
-- All Foundational tasks marked [P] can run in parallel (within Phase 2)
-- Once Foundational phase completes, all user stories can start in parallel
-- All user story phases can be developed in parallel by different team members
+1. Phase 1 → Phase 2
+2. US1（MVP 页面入口）
+3. US2（卡片创建）
+4. US4（学习会话核心规则）
+5. US3（统计对齐）
+6. US5 → US6
+7. Phase 9（文档与验收）
 
 ---
+
+## Parallel Opportunities
+
+- **Setup**: `T002` 与 `T003`、`T004` 可并行
+- **Foundational**: `T006` 与 `T007` 可并行
+- **US6**: `T036`、`T037`、`T038` 可并行
+- **Polish**: `T039`、`T040`、`T041` 可并行
+
+---
+
+## Parallel Example: User Story 1
+
+```bash
+Task: "T010 [US1] 更新首页学习说明文案到 app/page.tsx"
+Task: "T011 [US1] 校正首页学习入口文案与路由一致性到 app/page.tsx"
+Task: "T012 [US1] 对齐首页教程步骤与学习术语到 app/page.tsx"
+```
 
 ## Parallel Example: User Story 2
 
 ```bash
-# These tasks can run in parallel (different files):
-Task: "Create CardForm component in components/CardForm.tsx"
-Task: "Create useCards hook in hooks/useCards.ts"
+Task: "T013 [US2] 更新新建卡片初始学习字段到 hooks/useCards.ts"
+Task: "T015 [US2] 对齐卡片表单校验提示与按钮态到 components/CardForm.tsx"
+```
 
-# After parallel tasks complete:
-Task: "Create create page at app/create/page.tsx integrating CardForm"
+## Parallel Example: User Story 3
+
+```bash
+Task: "T017 [US3] 新增今日待复习统计选择器到 hooks/useCardGroup.ts"
+Task: "T019 [US3] 更新卡片项状态与下次复习显示到 components/CardListItem.tsx"
+```
+
+## Parallel Example: User Story 4
+
+```bash
+Task: "T024 [US4] 接入轮次重排到 hooks/useStudy.ts 和 utils/studySession.ts"
+Task: "T027 [US4] 更新评级按钮文案与顺序到 components/RatingButtons.tsx"
+Task: "T028 [US4] 更新学习进度组件到 components/Progress.tsx"
+```
+
+## Parallel Example: User Story 5
+
+```bash
+Task: "T032 [US5] 加固创建上限校验到 hooks/useCards.ts"
+Task: "T033 [US5] 更新容量提示与禁用态到 app/create/page.tsx"
+```
+
+## Parallel Example: User Story 6
+
+```bash
+Task: "T036 [US6] 调整 StudyCard 窄屏布局到 components/StudyCard.tsx"
+Task: "T037 [US6] 调整评级按钮移动端排版到 components/RatingButtons.tsx"
+Task: "T038 [US6] 调整 create/profile 响应式间距到 app/create/page.tsx 和 app/profile/page.tsx"
 ```
 
 ---
@@ -225,30 +250,54 @@ Task: "Create create page at app/create/page.tsx integrating CardForm"
 
 ### MVP First (User Story 1 Only)
 
-1. Complete Phase 1: Setup
-2. Complete Phase 2: Foundational (CRITICAL - blocks all stories)
-3. Complete Phase 3: User Story 1 (首页浏览)
-4. **STOP and VALIDATE**: Test User Story 1 independently
-5. Deploy/demo if ready
+1. 完成 Phase 1 + Phase 2
+2. 完成 US1（Phase 3）
+3. 独立验收 US1 后再进入后续故事
 
 ### Incremental Delivery
 
-1. Complete Setup + Foundational → Foundation ready
-2. Add US1 (首页浏览) → Test independently → Deploy/Demo
-3. Add US2 (创建卡片) → Test independently → Deploy/Demo
-4. Add US3 (个人中心) → Test independently → Deploy/Demo
-5. Add US4 (学习模式) → Test independently → Deploy/Demo (核心功能完成!)
-6. Add US5 (容量限制) → Test independently → Deploy/Demo
-7. Add US6 (响应式布局) → Test independently → Deploy/Demo
-8. Polish → Final release
+1. 完成 Setup + Foundational
+2. 交付 US1（入口与认知）
+3. 交付 US2（创建）
+4. 交付 US4（学习核心规则）
+5. 交付 US3（统计一致性）
+6. 交付 US5/US6（约束与体验）
+7. 完成 Polish 文档与验收
+
+### Parallel Team Strategy
+
+1. 全员完成 Phase 1 + Phase 2
+2. 开发者 A: US2 + US5
+3. 开发者 B: US4
+4. 开发者 C: US1 + US3 + US6
 
 ---
 
 ## Notes
 
-- [P] tasks = different files, no dependencies
-- [Story] label maps task to specific user story for traceability
-- Each user story should be independently completable and testable
-- Commit after each task or logical group
-- Stop at any checkpoint to validate story independently
-- Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
+- `[P]` 仅表示文件级无冲突并行，不代表无业务依赖
+- 每个用户故事均提供独立验收标准
+- 本任务清单已对齐真实目录：`app/`、`components/`、`hooks/`、`utils/`、`types/`
+- 避免将长期复习间隔逻辑与单次会话重排逻辑耦合在同一函数中
+
+---
+
+## Post-Implementation Manual Validation (T042)
+
+- 日期：2026-05-12
+- 覆盖范围：US5（T032~T034）、US6（T035~T038）与 Polish（T039~T041）
+- 验证命令：`npm run lint`
+- 结果：通过（无 ESLint 报错）
+
+### 手工验收记录
+
+1. 创建页在容量达到 20 张时，表单隐藏并展示引导至个人中心的提示。
+2. 接近上限时会显示剩余容量提示；提交失败时会显示容量相关错误文案。
+3. 学习页在手机/平板下的标题、卡片区与“显示答案”按钮间距和点击高度满足触屏操作。
+4. 评级按钮在移动端改为 2x2 栅格，点击区域提升并保留四评级语义。
+5. 个人中心统计区与操作入口在小屏下按单列展开，避免挤压。
+
+### 已知限制
+
+- 当前验收以 lint + 手工 UI 验证为主，尚未补充自动化 E2E 用例。
+

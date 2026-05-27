@@ -1,64 +1,43 @@
-# Quickstart: EBB Memo Card - 用户故事1
+# Quickstart: EBB Memo Card 用户故事1
 
-## 开发环境准备
+## 基线与约束
 
-### 前置要求
+- 唯一规格基线：`specs/002-ebb-memo-card-user-story/spec.md`
+- 技术栈固定：Next.js 16.2.6、React 19.2.4
+- 分层约束：页面层（app）/ hooks / utils
+- 本地存储：仅通过 `hooks/useStorage.ts` + `utils/storage.ts`
+- 术语：统一“轻松”（兼容历史“简单”）
 
-- Node.js 18+
-- npm / yarn / pnpm
-
-### 本地开发
+## 环境准备
 
 ```bash
-# 克隆仓库
-git clone <repo-url>
-cd ebb-memo-card
-
-# 安装依赖
 npm install
-
-# 启动开发服务器
 npm run dev
 ```
 
-访问 http://localhost:3000 查看应用。
+## 建议开发顺序
 
-## 项目结构
+1. 首页（`app/page.tsx`）：文案与目标说明按 spec 基线实现，明确“每张卡片都选一次‘轻松’，才算完成”。
+2. 创建页（`app/create/page.tsx`）：容量提示与上限拦截（20 张）。
+3. 个人中心（`app/profile/page.tsx`）：游客信息、默认卡组、卡片统计。
+4. 学习页（`app/study/page.tsx`）：窗口会话、评分、中断恢复。
+5. hooks 与 utils：
+   - hooks：`useCards.ts`、`useCardGroup.ts`、`useStudy.ts`、`useStorage.ts`
+   - utils：`ebbinghaus.ts`、`studySession.ts`、`storage.ts`
 
+## 关键验收点（摘自 spec）
+
+- 游客可直接访问首页并进入创建页。
+- 卡片支持创建、继续创建、开始学习。
+- 学习评分四档：忘记/困难/良好/轻松。
+- 会话完成口径：本次涉及全部卡片都至少一次“轻松”。
+- 刷新后从中断位置精确恢复。
+- 响应式断点：<768 / 768-1024 / >1024。
+
+## 最小验证命令
+
+```bash
+npm run lint
+npm run build
 ```
-ebb-memo-card/
-├── app/                    # Next.js App Router
-│   ├── page.tsx           # 首页
-│   ├── create/            # 创建卡片
-│   ├── study/             # 学习页面
-│   └── profile/           # 个人中心
-├── components/            # 共享组件
-├── hooks/                 # 自定义 hooks
-├── types/                 # TypeScript 类型
-├── utils/                 # 工具函数
-└── specs/                 # 功能规格文档
-```
 
-## 核心功能
-
-### 1. 创建卡片
-
-访问 `/create` 页面，输入正面和背面内容，点击保存。
-
-### 2. 学习模式
-
-访问 `/study` 页面，开始学习。首先显示卡片正面，点击"显示答案"后翻转显示背面，根据记忆情况选择"陌生/模糊/掌握"进行评级。
-
-### 3. 个人中心
-
-访问 `/profile` 页面，查看已创建的卡组和卡片列表。
-
-## 数据管理
-
-所有数据存储在浏览器 localStorage 中，键名前缀为 `ebb-`。
-
-## 响应式断点
-
-- 手机: < 768px
-- 平板: 768px - 1024px
-- 桌面: > 1024px

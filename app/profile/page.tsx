@@ -1,110 +1,126 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
-import CardListItem from '@/components/CardListItem';
+import { useRouter } from 'next/navigation';
+import { User, Layers, PlusCircle, BookOpen, List, Info } from 'lucide-react';
+import Layout from '@/components/Layout';
+import Loading from '@/components/Loading';
 import { useCards } from '@/hooks/useCards';
 import { useCardGroup } from '@/hooks/useCardGroup';
 
 export default function ProfilePage() {
-  const { cards, deleteCard, isLoaded } = useCards();
-  const { user, cardGroup, getCardGroupStats } = useCardGroup();
+  const router = useRouter();
+  const { cards, isLoaded, maxCapacity } = useCards();
+  const { user, getCardGroupStats, isFullyLoaded } = useCardGroup();
 
-  const stats = getCardGroupStats();
+  const stats = getCardGroupStats(cards);
 
-  if (!isLoaded) {
+  // 加载 iconfont 字体图标脚本
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = '/iconfont.js';
+    document.body.appendChild(script);
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
+
+
+  if (!isLoaded || !isFullyLoaded) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-500">加载中...</p>
-      </div>
-    );
-  }
-
-  if (cards.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <header className="w-full p-4 flex justify-between items-center max-w-2xl mx-auto">
-          <h1 className="text-xl font-bold text-gray-800 dark:text-white">个人中心</h1>
-          <Link href="/" className="text-gray-600 hover:text-gray-800 dark:text-gray-300">
-            返回首页
-          </Link>
-        </header>
-        <main className="max-w-2xl mx-auto px-4 py-16 text-center">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 dark:bg-gray-800 dark:border-gray-700 p-8">
-            <p className="text-gray-500 dark:text-gray-400 mb-6">还没有创建任何卡片</p>
-            <Link
-              href="/create"
-              className="inline-block px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700"
-            >
-              创建第一张卡片
-            </Link>
-          </div>
-        </main>
-      </div>
+      <Layout>
+        <Loading />
+      </Layout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="w-full p-4 flex justify-between items-center max-w-2xl mx-auto">
-        <h1 className="text-xl font-bold text-gray-800 dark:text-white">个人中心</h1>
-        <Link href="/" className="text-gray-600 hover:text-gray-800 dark:text-gray-300">
-          返回首页
-        </Link>
-      </header>
-
-      <main className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 dark:bg-gray-800 dark:border-gray-700 p-6 mb-6">
+    <Layout>
+      <div className="space-y-4">
+        {/* User info */}
+        <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-md p-6 text-white">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-              <span className="text-xl">👤</span>
+            <div className="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center">
+              <User className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{user.name}</h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{cardGroup.name}</p>
-            </div>
-          </div>
-
-          <div className="mt-6 grid grid-cols-3 gap-4 text-center">
-            <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalCards}</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">总卡片数</p>
-            </div>
-            <div className="bg-green-50 dark:bg-green-900 rounded-lg p-4">
-              <p className="text-2xl font-bold text-green-600 dark:text-green-300">{stats.masteredCount}</p>
-              <p className="text-sm text-green-600 dark:text-green-400">已掌握</p>
-            </div>
-            <div className="bg-yellow-50 dark:bg-yellow-900 rounded-lg p-4">
-              <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-300">{stats.remainingCount}</p>
-              <p className="text-sm text-yellow-600 dark:text-yellow-400">待复习</p>
+              <div className="text-white/70 text-sm">当前用户</div>
+              <div className="text-white font-semibold text-xl">{user.name}</div>
             </div>
           </div>
         </div>
 
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">我的卡片</h3>
-          <Link
-            href="/create"
-            className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700"
-          >
-            添加卡片
-          </Link>
-        </div>
+        {/* Local storage tip */}
+        {cards.length > 0 && (
+          <div className="bg-blue-50/80 border border-blue-100 rounded-md p-4 flex items-start gap-3">
+            <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <div className="text-sm text-blue-800 leading-relaxed">
+              温馨提示：<br/>当前所有数据均保存在您的本地浏览器中，暂不支持跨设备同步。清理浏览器缓存会导致数据丢失，请谨慎操作。
+            </div>
+          </div>
+        )}
 
-        <div className="space-y-3">
-          {cards.map((card) => (
-            <CardListItem key={card.id} card={card} onDelete={deleteCard} />
-          ))}
+        {/* Card set summary */}
+        <div className="bg-white rounded-md p-5 border border-gray-100 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Layers className="w-5 h-5 text-indigo-500" />
+              <h2 className="text-gray-900 font-medium">我的卡片</h2>
+            </div>
+            <Link
+              href="/create"
+              className="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800"
+            >
+              <PlusCircle className="w-4 h-4" />
+              添加
+            </Link>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="text-center">
+              <div className="text-2xl text-gray-800 font-bold">{cards.length}</div>
+              <div className="text-xs text-gray-400">总卡片</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl text-green-600 font-bold">{stats.masteredCount}</div>
+              <div className="text-xs text-gray-400">已掌握</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl text-indigo-600 font-bold">{maxCapacity - cards.length}</div>
+              <div className="text-xs text-gray-400">剩余容量</div>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-col sm:flex-row gap-3">
+            {cards.length > 0 && (
+              <Link
+                href="/study"
+                className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white py-2.5 rounded-md hover:bg-indigo-700 transition-colors"
+              >
+                <BookOpen className="w-4 h-4" />
+                开始学习
+              </Link>
+            )}
+            <button
+              onClick={() => router.push('/cards')}
+              className="flex-1 flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 py-2.5 rounded-md hover:bg-indigo-50 transition-colors cursor-pointer"
+            >
+              <List className="w-4 h-4" />
+              卡片管理
+            </button>
+          </div>
         </div>
+      </div>
 
-        <div className="mt-8 flex justify-center">
-          <Link
-            href="/study"
-            className="px-8 py-3 bg-green-600 text-white font-medium rounded-xl hover:bg-green-700 transition-colors"
-          >
-            开始学习
-          </Link>
-        </div>
-      </main>
-    </div>
+      {/* 悬浮意见反馈按钮 */}
+      <Link
+        href="/feedback"
+        className="fixed right-0 bottom-24 md:bottom-8 z-40 flex flex-col items-center gap-1 bg-white text-gray-600 px-2 py-2 rounded-l-md shadow-md hover:shadow-lg transition-shadow"
+      >
+        <svg className="w-4 h-4" aria-hidden="true">
+          <use xlinkHref="#icon-comment-filling" />
+        </svg>
+        <span className="text-xs font-medium leading-tight">意<br/>见<br/>反<br/>馈</span>
+      </Link>
+    </Layout>
   );
 }

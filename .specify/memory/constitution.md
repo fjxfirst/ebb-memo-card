@@ -1,10 +1,13 @@
 <!--
 Sync Impact Report:
-- Version change: 1.2.0 → 1.3.0 (MINOR - 新增两条原则)
+- Version change: 1.4.0 → 1.5.0 (MINOR - 新增 UI 间距规范原则)
 - Modified principles: None
-- Added sections: VII. 标识符命名规范 (Core Principles), VIII. UI 组件复用原则 (Core Principles)
+- Added sections: X. UI 间距规范 (Core Principles)
 - Removed sections: None
-- Templates requiring updates: ✅ plan-template.md, spec-template.md, tasks-template.md - 无需修改（模板不涉及具体代码规范）
+- Templates requiring updates:
+  - ✅ plan-template.md - 无需修改（模板不涉及具体 UI 样式规范）
+  - ✅ spec-template.md - 无需修改（模板不涉及具体 UI 样式规范）
+  - ✅ tasks-template.md - 无需修改（模板不涉及具体 UI 样式规范）
 - Follow-up: 无
 -->
 
@@ -104,6 +107,25 @@ const messages = {
 
 **Rationale**: 避免重复代码，降低维护成本，确保 UI 一致性，加快开发速度。
 
+### IX. UI 圆角样式规范 (NON-NEGOTIABLE)
+项目中所有 UI 元素的圆角样式 MUST 统一使用 Tailwind CSS 的 `rounded-md` 类（即 `border-radius: 0.375rem`）。禁止使用其他圆角值（如 `rounded-sm`、`rounded-lg`、`rounded-full` 等），除非有明确的设计需求并经过审核批准。
+
+**具体规则**：
+1. 卡片、按钮、输入框、弹窗等组件 MUST 使用 `rounded-md`
+2. 禁止在内联样式中自定义 `border-radius` 值
+3. 如需例外（如头像使用 `rounded-full`），MUST 在代码注释中注明原因
+
+**Rationale**: 统一圆角样式确保产品视觉一致性，减少设计决策成本，避免 UI 风格碎片化，提升用户体验的整体协调感。
+
+### X. UI 间距规范 (NON-NEGOTIABLE)
+页面布局间距 MUST 遵循统一标准，确保视觉节奏一致：
+
+1. 页面最外层容器的内边距（padding）MUST 统一为 `16px`（Tailwind: `p-4`）
+2. 页面内各区块之间的间距（gap/margin）MUST 统一为 `16px`（Tailwind: `gap-4` 或 `space-y-4`）
+3. 禁止在页面级容器和区块间距中使用其他数值，除非有明确的设计需求并在代码注释中注明原因
+
+**Rationale**: 统一间距标准消除布局决策的随意性，确保页面呼吸感一致，降低视觉混乱，提升产品整体质感和开发效率。
+
 ## Technology Stack
 
 ### Runtime
@@ -161,4 +183,4 @@ This constitution supersedes all other project practices. All implementations, P
 - Complexity MUST be justified against simpler alternatives
 - Security-sensitive changes require explicit security review
 
-**Version**: 1.3.0 | **Ratified**: TODO(RATIFICATION_DATE): Initial constitution - ratification date to be determined | **Last Amended**: 2026-05-11
+**Version**: 1.5.0 | **Ratified**: TODO(RATIFICATION_DATE): Initial constitution - ratification date to be determined | **Last Amended**: 2025-07-15

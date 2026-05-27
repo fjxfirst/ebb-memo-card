@@ -1,4 +1,4 @@
-export type CardStatus = '陌生' | '模糊' | '掌握';
+export type CardStatus = 'forgot' | 'hard' | 'good' | 'easy';
 
 export interface Card {
   id: string;
@@ -6,8 +6,10 @@ export interface Card {
   back: string;
   createdAt: number;
   status: CardStatus;
-  nextReviewAt: number;
-  lastReviewedAt?: number;
+  nextReviewAt: number | null;
+  reviewCount: number;
+  lastReviewedAt: number | null;
+  mastered: boolean;
 }
 
 export interface CardGroup {
@@ -24,22 +26,30 @@ export interface User {
   cardGroupId: string;
 }
 
-export interface StudyProgress {
-  currentCardIndex: number;
-  sessionCards: string[];
-  reviewedCount: number;
-  totalCount: number;
+
+export interface CompletedStats {
+  easyCount: number;
+  total: number;
+  cardIds: string[]; // 完成会话时的卡片 ID 列表，用于"再学一次"
 }
 
 export interface SessionState {
+  isActive: boolean;
+  windowSize: number;
+  round: number;
+  allSessionCardIds: string[];
+  pendingIds: string[];
+  activeWindowIds: string[];
   currentCardIndex: number;
-  sessionCards: string[];
+  roundRatings: Record<string, CardStatus>;
+  cardWorstRatings: Record<string, CardStatus>;
+  easyCardIds: string[];
+  completedStats?: CompletedStats;
 }
 
 export interface StorageData {
   cards: Card[];
   cardGroup: CardGroup;
   user: User;
-  studyProgress: StudyProgress;
   sessionState: SessionState;
 }

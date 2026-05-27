@@ -1,48 +1,65 @@
 'use client';
 
 import { Card } from '@/types';
+import { getStatusLabel } from '@/utils/ebbinghaus';
+import { formatDate } from '@/utils/date';
+import { Pencil, Trash2 } from 'lucide-react';
 
 interface CardListItemProps {
   card: Card;
   onDelete: (id: string) => void;
+  onEdit: (id: string) => void;
 }
 
-export default function CardListItem({ card, onDelete }: CardListItemProps) {
-  const handleDelete = () => {
-    if (window.confirm('确定删除此卡片吗？')) {
-      onDelete(card.id);
-    }
+export default function CardListItem({ card, onDelete, onEdit }: CardListItemProps) {
+  const handleDelete = () => onDelete(card.id);
+  const handleEdit = () => onEdit(card.id);
+
+  const statusColorMap: Record<string, string> = {
+    easy: 'bg-green-100 text-green-600',
+    good: 'bg-blue-100 text-blue-600',
+    hard: 'bg-orange-100 text-orange-600',
+    again: 'bg-red-100 text-red-600'
   };
+  const statusColor = statusColorMap[card.status] ?? statusColorMap.again;
+
+  // 下次复习时间：未学习则显示文本，已学习则格式化为 yyyy-mm-dd
+  const reviewText = card.reviewCount === 0 || card.nextReviewAt === null
+    ? '-'
+    : formatDate(card.nextReviewAt);
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex justify-between items-start gap-4">
-      <div className="flex-1 min-w-0">
-        <p className="text-gray-900 dark:text-white font-medium truncate">{card.front}</p>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 truncate">{card.back}</p>
-        <div className="flex items-center gap-2 mt-2">
-          <span className={`text-xs px-2 py-1 rounded-full ${
-            card.status === '掌握'
-              ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
-              : card.status === '模糊'
-              ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
-              : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
-          }`}>
-            {card.status}
+    <div className="bg-white rounded-md p-3 border border-gray-100 shadow-sm">
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center gap-2">
+          <p className="text-gray-800 text-sm truncate flex-1">{card.front}</p>
+          {/* 例外：状态标签使用 rounded-full 呈现药丸形状 */}
+          <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 ${statusColor}`}>
+            {card.reviewCount === 0 ? '未学习' : getStatusLabel(card.status)}
           </span>
-          <span className="text-xs text-gray-400">
-            {new Date(card.createdAt).toLocaleDateString('zh-CN')}
-          </span>
+          <div className="flex items-center gap-1 flex-shrink-0 ml-1">
+            <button
+              onClick={handleEdit}
+              className="w-7 h-7 flex items-center justify-center rounded-md text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+              title="编辑卡片"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={handleDelete}
+              className="w-7 h-7 flex items-center justify-center rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+              title="删除卡片"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-gray-400">
+          <span>创建 {formatDate(card.createdAt)}</span>
+          <span>·</span>
+          <span>复习 {reviewText}</span>
         </div>
       </div>
-      <button
-        onClick={handleDelete}
-        className="text-gray-400 hover:text-red-500 transition-colors p-2"
-        title="删除卡片"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-        </svg>
-      </button>
     </div>
   );
 }

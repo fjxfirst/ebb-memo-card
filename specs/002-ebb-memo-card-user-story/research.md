@@ -1,74 +1,43 @@
-# Research: EBB Memo Card - 用户故事1
+# Research: EBB Memo Card 用户故事1
 
-## Technical Decisions
+## 决策 1：规格基线与范围约束
 
-### 1. Next.js 16 App Router vs Pages Router
+**Decision**: 仅以 `specs/002-ebb-memo-card-user-story/spec.md` 作为规划与设计基线。  
+**Rationale**: 避免多源需求冲突，确保验收口径唯一。  
+**Alternatives considered**: 叠加 page_update 草稿（放弃，因将删除且会引入歧义）。
 
-**Decision**: Next.js 16 App Router
-**Rationale**: App Router 是 Next.js 16 的推荐方案，支持 React Server Components，更好的服务端渲染支持。
-**Alternatives considered**: Pages Router（已不推荐）
+## 决策 2：技术栈与运行边界
 
-### 2. 状态管理方案
+**Decision**: 沿用 Next.js 16.2.6 + React 19.2.4 + TypeScript strict 的纯前端实现。  
+**Rationale**: 与现有仓库依赖一致，支持 App Router 与响应式页面需求；单游客模式无需后端。  
+**Alternatives considered**: 增加后端 API（放弃，超出当前用户故事范围）。
 
-**Decision**: React Context + localStorage
-**Rationale**: 简单的单用户应用不需要 Redux/Zustand，React Context 足够管理全局状态。
-**Alternatives considered**: Redux Toolkit, Zustand, Jotai
+## 决策 3：分层架构
 
-### 3. localStorage 封装
+**Decision**: 严格采用页面层（`app/`）→ hooks 层（`hooks/`）→ utils 层（`utils/`）分层。  
+**Rationale**: 页面负责展示与交互编排；hooks 负责状态与业务流程；utils 负责纯函数和基础设施封装，降低耦合。  
+**Alternatives considered**: 页面直接操作 localStorage（放弃，破坏可维护性与复用性）。
 
-**Decision**: 自定义 useStorage hook
-**Rationale**: 需要处理序列化/反序列化，以及存储限额（20张卡片）。
-**Alternatives considered**: 使用第三方库如 localforage
+## 决策 4：本地存储接入模式
 
-### 4. 响应式方案
+**Decision**: localStorage 访问统一走 `hooks/useStorage.ts` + `utils/storage.ts`。  
+**Rationale**: 统一键管理、序列化/反序列化与 SSR 安全判断，避免重复与不一致。  
+**Alternatives considered**: 各功能 Hook 自行读写 localStorage（放弃，容易产生键名和容错不一致）。
 
-**Decision**: Tailwind CSS 响应式断点
-**Rationale**: Next.js 16 默认集成 Tailwind，支持移动优先的响应式设计。
-**断点定义**:
-- 智能手机: < 768px
-- 平板: 768px - 1024px
-- 桌面: > 1024px
+## 决策 5：评级术语与兼容映射
 
-### 5. 艾宾浩斯算法实现
+**Decision**: 用户可见术语统一使用“轻松”；历史“简单”值在读取时映射为“轻松”，后续写入只使用“轻松”语义对应档位。  
+**Rationale**: 满足 FR-024 与澄清结论，保证历史数据无损兼容。  
+**Alternatives considered**: 同时展示“简单/轻松”（放弃，会造成认知分裂）。
 
-**Decision**: 标准艾宾浩斯遗忘曲线 + 用户自评级
-**间隔规则**:
-- 陌生: 1天内复习
-- 模糊: 3天内复习
-- 掌握: 7天内复习
+## 决策 6：学习会话算法口径
 
-**Rationale**: 简化版艾宾浩斯算法适合卡片数量少（≤20）的场景。
+**Decision**: 采用固定窗口 m=5（n<5 时 m=n），每轮全量评分后按“忘记>困难>良好”重排，标记“轻松”的卡移出并按原顺序补入新卡；会话完成条件为“会话涉及全部卡片至少一次轻松”。  
+**Rationale**: 直接对应 FR-020/021/022/023，且与“今日学习完成”文案一致。  
+**Alternatives considered**: 每次评分即时重排（放弃，不符合“按轮重排”约束）。
 
-### 6. 组件库
+## 决策 7：验证策略
 
-**Decision**: Headless UI + Tailwind CSS
-**Rationale**: 提供无障碍支持的 UI 组件，与 Tailwind 良好集成。
-**Alternatives considered**: shadcn/ui, Radix UI
-
-## Data Storage Schema
-
-```typescript
-// localStorage key: 'ebb-cards'
-interface Card {
-  id: string;
-  front: string;        // 正面内容
-  back: string;         // 背面内容
-  createdAt: number;    // 创建时间戳
-  status: '陌生' | '模糊' | '掌握';
-  nextReviewAt: number; // 下次复习时间戳
-  lastReviewedAt?: number; // 上次复习时间戳
-}
-
-// localStorage key: 'ebb-study-progress'
-interface StudyProgress {
-  currentCardIndex: number;  // 当前卡片索引
-  sessionCards: string[];     // 本次会话的卡片ID列表
-  reviewedCount: number;      // 已复习卡片数
-}
-```
-
-## Key Implementation Notes
-
-1. **学习中断恢复**: 需要保存 `currentCardIndex` 和 `sessionCards` 到 localStorage
-2. **卡片删除确认**: 使用原生 `confirm()` 或自定义模态框
-3. **响应式断点**: 使用 Tailwind 的 `sm:`, `md:`, `lg:` 前缀
+**Decision**: 以 ESLint + 基于 spec 验收场景的手工测试作为本阶段验证方式。  
+**Rationale**: 仓库当前无成熟自动化测试基建，先保证需求一致性与可交付性。  
+**Alternatives considered**: 立即补齐 E2E/单测全覆盖（放弃，本阶段成本高且不阻塞计划输出）。
