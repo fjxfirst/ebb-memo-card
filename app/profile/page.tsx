@@ -1,8 +1,9 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Layers, PlusCircle, BookOpen, List, Info, MessageSquareHeart } from 'lucide-react';
+import { User, Layers, PlusCircle, BookOpen, List, Info } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { useCards } from '@/hooks/useCards';
 import { useCardGroup } from '@/hooks/useCardGroup';
@@ -13,6 +14,16 @@ export default function ProfilePage() {
   const { user, getCardGroupStats, isFullyLoaded } = useCardGroup();
 
   const stats = getCardGroupStats(cards);
+
+  // 加载 iconfont 字体图标脚本
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = '/iconfont.js';
+    document.body.appendChild(script);
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
 
 
   if (!isLoaded || !isFullyLoaded) {
@@ -46,7 +57,7 @@ export default function ProfilePage() {
           <div className="bg-blue-50/80 border border-blue-100 rounded-md p-4 flex items-start gap-3">
             <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-blue-800 leading-relaxed">
-              温馨提示：当前所有数据均保存在您的本地浏览器中，暂不支持跨设备同步。清理浏览器缓存会导致数据丢失，请谨慎操作。
+              温馨提示：<br/>当前所有数据均保存在您的本地浏览器中，暂不支持跨设备同步。清理浏览器缓存会导致数据丢失，请谨慎操作。
             </div>
           </div>
         )}
@@ -104,9 +115,11 @@ export default function ProfilePage() {
       {/* 悬浮意见反馈按钮 */}
       <Link
         href="/feedback"
-        className="fixed right-0 bottom-24 md:bottom-8 z-40 flex flex-col items-center gap-1 bg-white text-indigo-600 px-2 py-2 rounded-l-md shadow-md hover:shadow-lg transition-shadow"
+        className="fixed right-0 bottom-24 md:bottom-8 z-40 flex flex-col items-center gap-1 bg-white text-gray-600 px-2 py-2 rounded-l-md shadow-md hover:shadow-lg transition-shadow"
       >
-        <MessageSquareHeart className="w-4 h-4 fill-indigo-600" />
+        <svg className="w-4 h-4" aria-hidden="true">
+          <use xlinkHref="#icon-comment-filling" />
+        </svg>
         <span className="text-xs font-medium leading-tight">意<br/>见<br/>反<br/>馈</span>
       </Link>
     </Layout>
