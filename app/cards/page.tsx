@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Layers, PlusCircle, Zap, ArrowLeft } from 'lucide-react';
 import Layout from '@/components/Layout';
+import Loading from '@/components/Loading';
 import CardListItem from '@/components/CardListItem';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import Toast, { ToastMessage } from '@/components/Toast';
@@ -45,9 +46,7 @@ export default function CardsPage() {
   if (!isLoaded) {
     return (
       <Layout>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="text-gray-500">加载中...</p>
-        </div>
+        <Loading />
       </Layout>
     );
   }

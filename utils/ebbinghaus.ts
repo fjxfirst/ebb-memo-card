@@ -4,7 +4,7 @@ export const INTERVALS: Record<CardStatus, number> = {
   forgot: 1 * 24 * 60 * 60 * 1000,
   hard: 3 * 24 * 60 * 60 * 1000,
   good: 7 * 24 * 60 * 60 * 1000,
-  easy: 14 * 24 * 60 * 60 * 1000,
+  easy: 14 * 24 * 60 * 60 * 1000
 };
 
 export const STATUS_PRIORITY: Record<CardStatus, number> = {

@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { PlusCircle, BookOpen, AlertCircle } from 'lucide-react';
 import Layout from '@/components/Layout';
+import Loading from '@/components/Loading';
 import Toast, { ToastMessage } from '@/components/Toast';
 import { useCards } from '@/hooks/useCards';
 import { resetSessionState } from '@/utils/storage';
@@ -61,9 +62,7 @@ export default function CreatePage() {
   if (!isLoaded) {
     return (
       <Layout>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="text-gray-500">加载中...</p>
-        </div>
+        <Loading />
       </Layout>
     );
   }

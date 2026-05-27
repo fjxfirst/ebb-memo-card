@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { RotateCcw, Home, PlusCircle, Trophy, ArrowRight } from 'lucide-react';
 import Layout from '@/components/Layout';
+import Loading from '@/components/Loading';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import StudyCardActions from '@/components/StudyCardActions';
 import { useStudy } from '@/hooks/useStudy';
@@ -129,9 +130,7 @@ export default function StudyPage() {
   if (!isLoaded || !cardsLoaded) {
     return (
       <Layout>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="text-gray-500">加载中...</p>
-        </div>
+        <Loading />
       </Layout>
     );
   }
@@ -167,7 +166,7 @@ export default function StudyPage() {
             <Trophy className="w-12 h-12 text-green-500" />
           </div>
           <div>
-            <h2 className="text-gray-800 mb-2 text-lg font-medium">今日学习完成！</h2>
+            <h2 className="text-gray-800 mb-2 text-lg font-medium">本次学习完成！</h2>
             {
               progress.easyCount === progress.total && progress.easyCount > 0
               && <p className="text-gray-500">太棒了！本次学习的所有卡片都已掌握。</p>

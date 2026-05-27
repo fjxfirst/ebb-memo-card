@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { User, Layers, PlusCircle, BookOpen, List, Info } from 'lucide-react';
 import Layout from '@/components/Layout';
+import Loading from '@/components/Loading';
 import { useCards } from '@/hooks/useCards';
 import { useCardGroup } from '@/hooks/useCardGroup';
 
@@ -29,9 +30,7 @@ export default function ProfilePage() {
   if (!isLoaded || !isFullyLoaded) {
     return (
       <Layout>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="text-gray-500">加载中...</p>
-        </div>
+        <Loading />
       </Layout>
     );
   }

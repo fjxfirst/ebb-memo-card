@@ -4,12 +4,13 @@ import { useState, useCallback, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Save, ArrowLeft } from 'lucide-react';
 import Layout from '@/components/Layout';
+import Loading from '@/components/Loading';
 import Toast, { ToastMessage } from '@/components/Toast';
 import { useCards } from '@/hooks/useCards';
 
 export default function EditPage() {
   return (
-    <Suspense fallback={<Layout><div className="flex items-center justify-center min-h-[60vh]"><p className="text-gray-500">加载中...</p></div></Layout>}>
+    <Suspense fallback={<Layout><Loading /></Layout>}>
       <EditPageContent />
     </Suspense>
   );
@@ -82,9 +83,7 @@ function EditPageContent() {
   if (!isLoaded) {
     return (
       <Layout>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="text-gray-500">加载中...</p>
-        </div>
+        <Loading />
       </Layout>
     );
   }
