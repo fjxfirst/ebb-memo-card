@@ -13,7 +13,7 @@ export default function RatingButtons({ onRate, disabled = false }: RatingButton
       <button
         onClick={() => onRate('forgot')}
         disabled={disabled}
-        className="min-h-24 sm:min-h-0 sm:h-full px-3 sm:px-4 py-3 sm:py-4 bg-red-500 text-white font-medium rounded-xl hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors text-base sm:text-lg"
+        className="min-h-24 sm:min-h-0 sm:h-full px-3 sm:px-4 py-3 sm:py-4 bg-red-500 text-white font-medium rounded-md hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors text-base sm:text-lg"
       >
         <span className="block text-xl sm:text-2xl mb-1">😵</span>
         <span>忘记</span>
@@ -22,7 +22,7 @@ export default function RatingButtons({ onRate, disabled = false }: RatingButton
       <button
         onClick={() => onRate('hard')}
         disabled={disabled}
-        className="min-h-24 sm:min-h-0 sm:h-full px-3 sm:px-4 py-3 sm:py-4 bg-yellow-500 text-white font-medium rounded-xl hover:bg-yellow-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors text-base sm:text-lg"
+        className="min-h-24 sm:min-h-0 sm:h-full px-3 sm:px-4 py-3 sm:py-4 bg-yellow-500 text-white font-medium rounded-md hover:bg-yellow-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors text-base sm:text-lg"
       >
         <span className="block text-xl sm:text-2xl mb-1">🤔</span>
         <span>困难</span>
@@ -31,7 +31,7 @@ export default function RatingButtons({ onRate, disabled = false }: RatingButton
       <button
         onClick={() => onRate('good')}
         disabled={disabled}
-        className="min-h-24 sm:min-h-0 sm:h-full px-3 sm:px-4 py-3 sm:py-4 bg-blue-500 text-white font-medium rounded-xl hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors text-base sm:text-lg"
+        className="min-h-24 sm:min-h-0 sm:h-full px-3 sm:px-4 py-3 sm:py-4 bg-blue-500 text-white font-medium rounded-md hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors text-base sm:text-lg"
       >
         <span className="block text-xl sm:text-2xl mb-1">🙂</span>
         <span>良好</span>
@@ -40,7 +40,7 @@ export default function RatingButtons({ onRate, disabled = false }: RatingButton
       <button
         onClick={() => onRate('easy')}
         disabled={disabled}
-        className="min-h-24 sm:min-h-0 sm:h-full px-3 sm:px-4 py-3 sm:py-4 bg-green-500 text-white font-medium rounded-xl hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors text-base sm:text-lg"
+        className="min-h-24 sm:min-h-0 sm:h-full px-3 sm:px-4 py-3 sm:py-4 bg-green-500 text-white font-medium rounded-md hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors text-base sm:text-lg"
       >
         <span className="block text-xl sm:text-2xl mb-1">😎</span>
         <span>轻松</span>

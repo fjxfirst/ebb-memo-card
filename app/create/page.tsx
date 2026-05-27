@@ -77,13 +77,14 @@ export default function CreatePage() {
         </div>
 
         {/* Capacity bar */}
-        <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+        <div className="bg-white rounded-md p-4 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-500">卡组容量</span>
             <span className={`text-sm font-medium ${isFull ? 'text-red-500' : 'text-gray-700'}`}>
               已使用：{usedCount}/{MAX_CARDS}
             </span>
           </div>
+          {/* 例外：进度条使用 rounded-full 实现药丸形状 */}
           <div className="w-full bg-gray-100 rounded-full h-2">
             <div
               className={`h-2 rounded-full transition-all ${isFull ? 'bg-red-500' : 'bg-indigo-500'}`}
@@ -103,12 +104,12 @@ export default function CreatePage() {
 
         {/* Form */}
         <div className="space-y-3">
-          <div className="bg-white rounded-xl p-3 border border-gray-100 shadow-sm text-[0px]">
+          <div className="bg-white rounded-md p-3 border border-gray-100 shadow-sm text-[0px]">
             <label className="block text-gray-700 mb-1 text-sm font-medium">
               正面（问题 / 提示）
             </label>
             <textarea
-              className="w-full min-h-[120px] p-3 bg-gray-50 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-base text-gray-800 placeholder:text-gray-400"
+              className="w-full min-h-[120px] p-3 bg-gray-50 rounded-md border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-base text-gray-800 placeholder:text-gray-400"
               placeholder="例如：什么是艾宾浩斯遗忘曲线？"
               value={front}
               onChange={(e) => setFront(e.target.value)}
@@ -116,12 +117,12 @@ export default function CreatePage() {
             />
           </div>
 
-          <div className="bg-white rounded-xl p-3 border border-gray-100 shadow-sm text-[0px]">
+          <div className="bg-white rounded-md p-3 border border-gray-100 shadow-sm text-[0px]">
             <label className="block text-gray-700 mb-1 text-sm font-medium">
               背面（答案 / 详解）
             </label>
             <textarea
-              className="w-full min-h-[120px] p-3 bg-gray-50 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-base text-gray-800 placeholder:text-gray-400"
+              className="w-full min-h-[120px] p-3 bg-gray-50 rounded-md border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-base text-gray-800 placeholder:text-gray-400"
               placeholder="例如：描述记忆随时间流逝而减退的规律，由德国心理学家赫尔曼·艾宾浩斯提出。"
               value={back}
               onChange={(e) => setBack(e.target.value)}
@@ -135,7 +136,7 @@ export default function CreatePage() {
           <button
             onClick={handleContinue}
             disabled={isFull}
-            className="flex-1 flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 px-6 py-3 rounded-xl hover:bg-indigo-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex-1 flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 px-6 py-3 rounded-md hover:bg-indigo-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <PlusCircle className="w-5 h-5" />
             保存并继续创建
@@ -143,7 +144,7 @@ export default function CreatePage() {
           <button
             onClick={handleStudy}
             disabled={isFull}
-            className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-xl hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <BookOpen className="w-5 h-5" />
             保存并开始学习

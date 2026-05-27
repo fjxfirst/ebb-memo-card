@@ -12,7 +12,7 @@ export default function StudyCard({ card, isFlipped, onFlip }: StudyCardProps) {
   return (
     <div className="w-full max-w-lg mx-auto px-1 sm:px-0">
       <div
-        className="relative min-h-60 sm:min-h-70 lg:min-h-80 cursor-pointer rounded-2xl transition-transform duration-500"
+        className="relative min-h-60 sm:min-h-70 lg:min-h-80 cursor-pointer rounded-md transition-transform duration-500"
         style={{
           transformStyle: 'preserve-3d',
           transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
@@ -20,7 +20,7 @@ export default function StudyCard({ card, isFlipped, onFlip }: StudyCardProps) {
         onClick={onFlip}
       >
         <div
-          className="absolute inset-0 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-5 sm:p-8 flex flex-col items-center justify-center"
+          className="absolute inset-0 bg-white dark:bg-gray-800 rounded-md shadow-lg border border-gray-200 dark:border-gray-700 p-5 sm:p-8 flex flex-col items-center justify-center"
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
@@ -33,7 +33,7 @@ export default function StudyCard({ card, isFlipped, onFlip }: StudyCardProps) {
         </div>
 
         <div
-          className="absolute inset-0 bg-blue-50 dark:bg-blue-900 rounded-2xl shadow-lg border border-blue-200 dark:border-blue-700 p-5 sm:p-8 flex flex-col items-center justify-center"
+          className="absolute inset-0 bg-blue-50 dark:bg-blue-900 rounded-md shadow-lg border border-blue-200 dark:border-blue-700 p-5 sm:p-8 flex flex-col items-center justify-center"
           style={{
             transform: 'rotateY(180deg)',
             backfaceVisibility: 'hidden',

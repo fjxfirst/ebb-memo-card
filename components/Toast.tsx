@@ -49,7 +49,7 @@ export default function Toast({ message, onClose, duration = 3000 }: ToastProps)
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
             <div
                 className={`
-          pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl text-sm shadow-lg
+          pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-md text-sm shadow-lg
           transition-all duration-200 ease-out
           ${isLeaving ? 'opacity-0 -translate-y-2' : 'opacity-100 translate-y-0'}
           ${message.type === 'success'
@@ -66,7 +66,7 @@ export default function Toast({ message, onClose, duration = 3000 }: ToastProps)
                 <span>{message.text}</span>
                 <button
                     onClick={handleClose}
-                    className="ml-2 p-1 hover:bg-gray-100 rounded-full transition-colors"
+                    className="ml-2 p-1 hover:bg-gray-100 rounded-md transition-colors"
                     aria-label="关闭"
                 >
                     <X className="w-3 h-3 text-gray-400" />

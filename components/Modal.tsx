@@ -36,7 +36,7 @@ export default function Modal({ isOpen, title, children, footer, onClose }: Moda
     >
       <div
         // 阻止点击弹窗内容时冒泡到遮罩层，避免误关闭。
-        className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white dark:bg-gray-900 shadow-xl border border-gray-200 dark:border-gray-700"
+        className="w-full sm:max-w-md rounded-t-md sm:rounded-md bg-white dark:bg-gray-900 shadow-xl border border-gray-200 dark:border-gray-700"
         onClick={event => event.stopPropagation()}
       >
         <div className="px-5 pt-5 pb-3 sm:p-6">

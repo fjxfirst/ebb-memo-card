@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Layers, PlusCircle, BookOpen, List, Info, MessageSquarePlus } from 'lucide-react';
+import { User, Layers, PlusCircle, BookOpen, List, Info, MessageSquareHeart } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { useCards } from '@/hooks/useCards';
 import { useCardGroup } from '@/hooks/useCardGroup';
@@ -27,9 +27,9 @@ export default function ProfilePage() {
 
   return (
     <Layout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* User info */}
-        <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-md p-6 text-white">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center">
               <User className="w-7 h-7 text-white" />
@@ -43,7 +43,7 @@ export default function ProfilePage() {
 
         {/* Local storage tip */}
         {cards.length > 0 && (
-          <div className="bg-blue-50/80 border border-blue-100 rounded-xl p-4 flex items-start gap-3">
+          <div className="bg-blue-50/80 border border-blue-100 rounded-md p-4 flex items-start gap-3">
             <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-blue-800 leading-relaxed">
               温馨提示：当前所有数据均保存在您的本地浏览器中，暂不支持跨设备同步。清理浏览器缓存会导致数据丢失，请谨慎操作。
@@ -52,7 +52,7 @@ export default function ProfilePage() {
         )}
 
         {/* Card set summary */}
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+        <div className="bg-white rounded-md p-5 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Layers className="w-5 h-5 text-indigo-500" />
@@ -84,7 +84,7 @@ export default function ProfilePage() {
             {cards.length > 0 && (
               <Link
                 href="/study"
-                className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white py-2.5 rounded-xl hover:bg-indigo-700 transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white py-2.5 rounded-md hover:bg-indigo-700 transition-colors"
               >
                 <BookOpen className="w-4 h-4" />
                 开始学习
@@ -92,7 +92,7 @@ export default function ProfilePage() {
             )}
             <button
               onClick={() => router.push('/cards')}
-              className="flex-1 flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 py-2.5 rounded-xl hover:bg-indigo-50 transition-colors cursor-pointer"
+              className="flex-1 flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 py-2.5 rounded-md hover:bg-indigo-50 transition-colors cursor-pointer"
             >
               <List className="w-4 h-4" />
               卡片管理
@@ -104,10 +104,10 @@ export default function ProfilePage() {
       {/* 悬浮意见反馈按钮 */}
       <Link
         href="/feedback"
-        className="fixed right-4 bottom-24 md:bottom-8 z-40 flex items-center gap-2 bg-indigo-600 text-white px-4 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-colors"
+        className="fixed right-0 bottom-24 md:bottom-8 z-40 flex flex-col items-center gap-1 bg-white text-indigo-600 px-2 py-2 rounded-l-md shadow-md hover:shadow-lg transition-shadow"
       >
-        <MessageSquarePlus className="w-5 h-5" />
-        <span className="text-sm font-medium">意见反馈</span>
+        <MessageSquareHeart className="w-4 h-4 fill-indigo-600" />
+        <span className="text-xs font-medium leading-tight">意<br/>见<br/>反<br/>馈</span>
       </Link>
     </Layout>
   );

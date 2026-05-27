@@ -31,7 +31,7 @@ export default function FeedbackPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => router.back()}
-            className="p-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+            className="p-2 rounded-md hover:bg-gray-100 transition-colors cursor-pointer"
             aria-label="返回"
           >
             <ArrowLeft className="w-5 h-5 text-gray-600" />
@@ -40,14 +40,10 @@ export default function FeedbackPage() {
         </div>
 
         {/* Waline 评论区容器 */}
-        <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+        <div className="bg-white rounded-md p-4 border border-gray-100 shadow-sm">
           <div ref={walineRef} />
         </div>
       </div>
     </Layout>
   );
 }
-
-
-
-

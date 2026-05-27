@@ -29,24 +29,25 @@ export default function CardListItem({ card, onDelete, onEdit }: CardListItemPro
     : formatDate(card.nextReviewAt);
 
   return (
-    <div className="bg-white rounded-xl p-3 border border-gray-100 shadow-sm">
+    <div className="bg-white rounded-md p-3 border border-gray-100 shadow-sm">
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
           <p className="text-gray-800 text-sm truncate flex-1">{card.front}</p>
+          {/* 例外：状态标签使用 rounded-full 呈现药丸形状 */}
           <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 ${statusColor}`}>
             {card.reviewCount === 0 ? '未学习' : getStatusLabel(card.status)}
           </span>
           <div className="flex items-center gap-1 flex-shrink-0 ml-1">
             <button
               onClick={handleEdit}
-              className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+              className="w-7 h-7 flex items-center justify-center rounded-md text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
               title="编辑卡片"
             >
               <Pencil className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={handleDelete}
-              className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+              className="w-7 h-7 flex items-center justify-center rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
               title="删除卡片"
             >
               <Trash2 className="w-3.5 h-3.5" />

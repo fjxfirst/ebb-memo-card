@@ -51,7 +51,7 @@ export default function CardForm({ onSubmit, onCancel, isLoading = false, disabl
   const isActionDisabled = (target: 'save' | 'continue' | 'study') => isDisabled || Boolean(disabledActions?.[target]);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label htmlFor="front" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
           正面（问题 / 提示）

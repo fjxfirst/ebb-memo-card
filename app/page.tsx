@@ -27,7 +27,7 @@ export default function Home() {
 
   return (
     <Layout>
-      <div className="space-y-10">
+      <div className="space-y-4">
         {/* Hero */}
         <section className="text-center py-10 md:py-16">
           <div className="flex justify-center mb-4">
@@ -42,7 +42,7 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href="/create"
-              className="inline-flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-xl hover:bg-indigo-700 transition-colors"
+              className="inline-flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors"
             >
               <Zap className="w-5 h-5" />
               {hasCards ? '继续创建卡片' : '开始创建第一张卡片'}
@@ -50,7 +50,7 @@ export default function Home() {
             {hasCards && (
               <Link
                 href="/study"
-                className="inline-flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 px-6 py-3 rounded-xl hover:bg-indigo-50 transition-colors"
+                className="inline-flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 px-6 py-3 rounded-md hover:bg-indigo-50 transition-colors"
               >
                 <BookOpen className="w-5 h-5" />
                 开始学习
@@ -67,15 +67,15 @@ export default function Home() {
         {/* Stats — show only if cards exist */}
         {hasCards && (
           <section className="grid grid-cols-3 gap-4 max-w-lg mx-auto">
-            <div className="bg-white rounded-2xl p-4 text-center shadow-sm border border-gray-100">
+            <div className="bg-white rounded-md p-4 text-center shadow-sm border border-gray-100">
               <div className="text-2xl text-indigo-600 font-bold">{cards.length}</div>
               <div className="text-xs text-gray-500 mt-1">总卡片</div>
             </div>
-            <div className="bg-white rounded-2xl p-4 text-center shadow-sm border border-gray-100">
+            <div className="bg-white rounded-md p-4 text-center shadow-sm border border-gray-100">
               <div className="text-2xl text-green-600 font-bold">{stats.masteredCount}</div>
               <div className="text-xs text-gray-500 mt-1">已掌握</div>
             </div>
-            <div className="bg-white rounded-2xl p-4 text-center shadow-sm border border-gray-100">
+            <div className="bg-white rounded-md p-4 text-center shadow-sm border border-gray-100">
               <div className="text-2xl text-orange-500 font-bold">{todayDue}</div>
               <div className="text-xs text-gray-500 mt-1">今日待复习</div>
             </div>
@@ -106,8 +106,8 @@ export default function Home() {
                 desc: '直观查看每张卡片的掌握状态，了解自己的学习成果。',
               },
             ].map(({ icon: Icon, color, title, desc }) => (
-              <div key={title} className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${
+              <div key={title} className="bg-white rounded-md p-5 shadow-sm border border-gray-100">
+                <div className={`w-10 h-10 rounded-md flex items-center justify-center mb-3 ${
                   color === 'indigo' ? 'bg-indigo-100' : color === 'purple' ? 'bg-purple-100' : 'bg-blue-100'
                 }`}>
                   <Icon className={`w-5 h-5 ${
@@ -122,7 +122,7 @@ export default function Home() {
         </section>
 
         {/* Tutorial */}
-        <section aria-labelledby="tutorial-heading" className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
+        <section aria-labelledby="tutorial-heading" className="bg-white rounded-md p-6 md:p-8 shadow-sm border border-gray-100">
           <h2 id="tutorial-heading" className="text-gray-800 mb-2">三步学会使用</h2>
           <p className="text-gray-500 text-sm mb-6">每张卡片都选一次&ldquo;轻松&rdquo;，才算完成</p>
           <div className="space-y-4">
@@ -147,6 +147,7 @@ export default function Home() {
               },
             ].map(({ step, title, desc, action }) => (
               <div key={step} className="flex gap-4 items-start">
+                {/* 例外：步骤编号使用 rounded-full 呈现圆形 */}
                 <div className="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">
                   {step}
                 </div>

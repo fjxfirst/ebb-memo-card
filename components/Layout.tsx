@@ -31,7 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                                 <Link
                                     key={path}
                                     href={path}
-                                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${active
+                                    className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${active
                                             ? 'bg-indigo-50 text-indigo-600'
                                             : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                                         }`}
@@ -57,7 +57,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
             {/* Main content */}
             <main className="flex-1 md:pt-16 pt-14 pb-20 md:pb-0">
-                <div className="max-w-5xl mx-auto w-full px-4 md:px-6 py-6">
+                <div className="max-w-5xl mx-auto w-full p-4">
                     {children}
                 </div>
             </main>

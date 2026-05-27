@@ -148,7 +148,7 @@ export default function StudyPage() {
           <p className="text-gray-500">创建一些卡片，开始你的学习之旅吧！</p>
           <Link
             href="/create"
-            className="inline-flex items-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-xl hover:bg-indigo-700 transition-colors"
+            className="inline-flex items-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors"
           >
             <PlusCircle className="w-5 h-5" />
             创建卡片
@@ -162,7 +162,7 @@ export default function StudyPage() {
   if (!isStudying || !currentCard || isSessionComplete()) {
     return (
       <Layout>
-        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6 px-4">
+        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-4 px-4">
           <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center">
             <Trophy className="w-12 h-12 text-green-500" />
           </div>
@@ -173,7 +173,7 @@ export default function StudyPage() {
               && <p className="text-gray-500">太棒了！本次学习的所有卡片都已掌握。</p>
             }
           </div>
-          <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm w-full max-w-sm">
+          <div className="bg-white rounded-md p-5 border border-gray-100 shadow-sm w-full max-w-sm">
             <div className="flex justify-center">
               <div className="text-center">
                 <div className="text-2xl text-indigo-600 font-bold">
@@ -186,14 +186,14 @@ export default function StudyPage() {
           <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
             <Link
               href="/"
-              className="flex-1 flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-600 px-5 py-3 rounded-xl hover:bg-gray-50 transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-600 px-5 py-3 rounded-md hover:bg-gray-50 transition-colors"
             >
               <Home className="w-4 h-4" />
               返回首页
             </Link>
             <button
               onClick={handleRestart}
-              className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-5 py-3 rounded-xl hover:bg-indigo-700 transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-5 py-3 rounded-md hover:bg-indigo-700 transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
               再学一次
@@ -207,7 +207,7 @@ export default function StudyPage() {
   // Active study
   return (
     <Layout>
-      <div className="flex flex-col h-[calc(100dvh-12.5rem)] md:h-[calc(100dvh-8rem)] max-w-2xl mx-auto w-full gap-4">
+      <div className="flex flex-col h-[calc(100dvh-10.5rem)] md:h-[calc(100dvh-7.5rem)] max-w-2xl mx-auto w-full gap-2">
         {showDeleteConfirm && (
           <ConfirmDialog
             onConfirm={confirmDeleteCard}
@@ -259,7 +259,7 @@ export default function StudyPage() {
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
               }}
-              className="absolute inset-0 bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 flex flex-col"
+              className="absolute inset-0 bg-white rounded-md border border-gray-100 shadow-sm p-4 sm:p-6 flex flex-col"
             >
               <div className="text-xs text-indigo-400 mb-3 uppercase tracking-wider text-center flex-shrink-0">正面 · 问题</div>
               <div className="flex-1 overflow-y-auto w-full flex flex-col justify-center min-h-0">
@@ -276,7 +276,7 @@ export default function StudyPage() {
                 WebkitBackfaceVisibility: 'hidden',
                 transform: 'rotateY(180deg)',
               }}
-              className="absolute inset-0 bg-indigo-50 rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6 flex flex-col"
+              className="absolute inset-0 bg-indigo-50 rounded-md border border-indigo-100 shadow-sm p-4 sm:p-6 flex flex-col"
             >
               <div className="text-xs text-indigo-400 mb-3 uppercase tracking-wider text-center flex-shrink-0">背面 · 答案</div>
               <div className="flex-1 overflow-y-auto w-full min-h-0">
@@ -288,12 +288,12 @@ export default function StudyPage() {
           </div>
         </div>
 
-        {/* Action area - fixed height */}
-        <div className="flex-shrink-0 h-[148px] sm:h-[100px] flex flex-col justify-end">
+        {/* Action area：固定高度保证卡片区域不因翻转而跳动，内容顶部对齐贴近卡片 */}
+        <div className="flex-shrink-0 h-[76px] flex flex-col justify-start">
           {!isFlipped ? (
             <button
               onClick={handleFlip}
-              className="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white py-4 rounded-2xl hover:bg-indigo-700 transition-colors"
+              className="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white py-3 rounded-md hover:bg-indigo-700 transition-colors"
             >
               <ArrowRight className="w-5 h-5" />
               显示答案
@@ -301,13 +301,13 @@ export default function StudyPage() {
           ) : (
             <div className="space-y-2">
               <p className="text-center text-xs text-gray-500">根据你的记忆效果评级</p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 {RATING_CONFIG.map(({ label, status, days, bg, hover, text }) => (
                   <button
                     key={label}
                     onClick={() => onRate(status)}
                     disabled={animating}
-                    className={`flex flex-col items-center gap-0.5 py-2.5 px-2 rounded-2xl ${bg} ${hover} ${text} transition-colors disabled:opacity-50`}
+                    className={`flex flex-col items-center gap-0.5 py-2.5 px-2 rounded-md ${bg} ${hover} ${text} transition-colors disabled:opacity-50`}
                   >
                     <span className="font-semibold">{label}</span>
                     <span className="text-xs opacity-80">{days}</span>
