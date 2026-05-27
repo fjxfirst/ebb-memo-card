@@ -3,31 +3,24 @@
 import { useEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { init } from '@waline/client';
+import '@waline/client/style';
 import Layout from '@/components/Layout';
-import '@/app/waline.css';
 
 export default function FeedbackPage() {
   const router = useRouter();
-  const initialized = useRef(false);
+  const walineRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
+    if (!walineRef.current) return;
 
-    // 动态加载 Waline 脚本并初始化
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.textContent = `
-      import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
-      init({
-        el: '#waline',
-        serverURL: 'https://ebb-comment.vercel.app',
-      });
-    `;
-    document.body.appendChild(script);
+    const instance = init({
+      el: walineRef.current,
+      serverURL: 'https://ebb-comment.vercel.app',
+    });
 
     return () => {
-      document.body.removeChild(script);
+      instance?.destroy();
     };
   }, []);
 
@@ -48,7 +41,7 @@ export default function FeedbackPage() {
 
         {/* Waline 评论区容器 */}
         <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-          <div id="waline" />
+          <div ref={walineRef} />
         </div>
       </div>
     </Layout>
