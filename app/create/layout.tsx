@@ -9,6 +9,12 @@ export const metadata: Metadata = {
     description:
       "创建艾宾浩斯记忆卡片，正面写下问题或提示词，背面写下答案或详解，开始你的科学记忆之旅。",
   },
+  twitter: {
+    card: "summary",
+    title: "创建记忆卡片 | EBB Memo",
+    description:
+      "创建艾宾浩斯记忆卡片，正面写下问题或提示词，背面写下答案或详解，开始你的科学记忆之旅。",
+  },
   alternates: {
     canonical: "/create",
   },
@@ -21,4 +27,3 @@ export default function CreateLayout({
 }) {
   return children;
 }
-
