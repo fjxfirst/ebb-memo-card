@@ -9,6 +9,12 @@ export const metadata: Metadata = {
     description:
       "使用艾宾浩斯遗忘曲线进行智能复习，四档评级自动调整复习间隔，高效巩固记忆。",
   },
+  twitter: {
+    card: "summary",
+    title: "学习卡片 | EBB Memo",
+    description:
+      "使用艾宾浩斯遗忘曲线进行智能复习，四档评级自动调整复习间隔，高效巩固记忆。",
+  },
   alternates: {
     canonical: "/study",
   },
@@ -21,4 +27,3 @@ export default function StudyLayout({
 }) {
   return children;
 }
-

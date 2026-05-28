@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import JsonLd, { getWebSiteJsonLd, getWebAppJsonLd, getFaqJsonLd } from "@/components/JsonLd";
+import JsonLd, { getWebSiteJsonLd, getWebAppJsonLd, getFaqJsonLd, getHowToJsonLd } from "@/components/JsonLd";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -106,6 +106,7 @@ export default function RootLayout({
         <JsonLd data={getWebSiteJsonLd(SITE_URL)} />
         <JsonLd data={getWebAppJsonLd(SITE_URL)} />
         <JsonLd data={getFaqJsonLd()} />
+        <JsonLd data={getHowToJsonLd()} />
         {children}
         <noscript>
           <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
