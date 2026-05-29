@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
 import JsonLd, { getWebSiteJsonLd, getWebAppJsonLd, getFaqJsonLd, getHowToJsonLd } from "@/components/JsonLd";
 import "./globals.css";
 
@@ -108,6 +109,7 @@ export default function RootLayout({
         <JsonLd data={getFaqJsonLd()} />
         <JsonLd data={getHowToJsonLd()} />
         {children}
+        <Analytics />
         <noscript>
           <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
             <h1>EBB Memo - 艾宾浩斯记忆卡片</h1>
