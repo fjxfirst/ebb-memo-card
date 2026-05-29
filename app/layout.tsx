@@ -91,6 +91,11 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: {
+    other: {
+      "baidu-site-verification": "codeva-bDeZ5usjrk",
+    },
+  },
 };
 
 export default function RootLayout({
