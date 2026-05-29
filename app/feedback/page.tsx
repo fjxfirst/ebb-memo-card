@@ -7,6 +7,9 @@ import { init } from '@waline/client';
 import '@waline/client/style';
 import Layout from '@/components/Layout';
 
+const WALINE_SERVER_URL =
+  process.env.NEXT_PUBLIC_WALINE_SERVER_URL || 'https://ebb-comment.vercel.app';
+
 export default function FeedbackPage() {
   const router = useRouter();
   const walineRef = useRef<HTMLDivElement>(null);
@@ -16,7 +19,7 @@ export default function FeedbackPage() {
 
     const instance = init({
       el: walineRef.current,
-      serverURL: 'https://ebb-comment.vercel.app',
+      serverURL: WALINE_SERVER_URL,
     });
 
     return () => {
