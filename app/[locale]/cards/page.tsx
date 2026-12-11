@@ -1,8 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Layers, PlusCircle, Zap, ArrowLeft } from 'lucide-react';
 import Layout from '@/components/Layout';
 import Loading from '@/components/Loading';
@@ -11,9 +9,12 @@ import ConfirmDialog from '@/components/ConfirmDialog';
 import Toast, { ToastMessage } from '@/components/Toast';
 import { useCards } from '@/hooks/useCards';
 import { useStudy } from '@/hooks/useStudy';
+import { useTranslations } from 'next-intl';
+import { Link, useRouter } from '@/i18n/navigation';
 
 export default function CardsPage() {
   const router = useRouter();
+  const t = useTranslations();
   const { cards, deleteCard, isLoaded } = useCards();
   const { startPracticeSession, removeCardFromActiveSession } = useStudy();
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -25,7 +26,7 @@ export default function CardsPage() {
   function handleStartPractice() {
     const result = startPracticeSession();
     if (!result.success) {
-      setMessage({ type: 'error', text: '没有可练习的卡片' });
+      setMessage({ type: 'error', text: t('cards.noPracticeCards') });
       return;
     }
     router.push('/study');
@@ -69,11 +70,11 @@ export default function CardsPage() {
             <button
               onClick={() => router.push('/profile')}
               className="w-8 h-8 flex items-center justify-center rounded-md text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
-              title="返回"
+              title={t('cards.back')}
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
-            <h1 className="text-lg text-gray-900 font-semibold">卡片管理</h1>
+            <h1 className="text-lg text-gray-900 font-semibold">{t('cards.title')}</h1>
           </div>
           <div className="flex items-center gap-3">
             {cards.length > 0 && (
@@ -82,15 +83,15 @@ export default function CardsPage() {
                 className="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer"
               >
                 <Zap className="w-4 h-4" />
-                做练习
+                {t('cards.practice')}
               </button>
             )}
             <Link
-              href="/create"
+              href={'/create'}
               className="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800"
             >
               <PlusCircle className="w-4 h-4" />
-              添加
+              {t('cards.add')}
             </Link>
           </div>
         </div>
@@ -101,13 +102,13 @@ export default function CardsPage() {
             <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
               <Layers className="w-7 h-7 text-gray-400" />
             </div>
-            <p className="text-gray-500 mb-4">还没有卡片，快去创建第一张吧！</p>
+            <p className="text-gray-500 mb-4">{t('cards.empty')}</p>
             <Link
-              href="/create"
+              href={'/create'}
               className="inline-flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-md hover:bg-indigo-700 transition-colors"
             >
               <PlusCircle className="w-4 h-4" />
-              创建卡片
+              {t('cards.create')}
             </Link>
           </div>
         ) : (
@@ -126,6 +127,3 @@ export default function CardsPage() {
     </Layout>
   );
 }
-
-
-

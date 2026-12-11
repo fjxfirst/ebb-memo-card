@@ -47,12 +47,6 @@ export function getSessionCandidateIds(cards: { id: string; createdAt: number; n
   return [...dueIds, ...newIds];
 }
 
-export function getStatusLabel(status: CardStatus): string {
-  const labels: Record<CardStatus, string> = {
-    forgot: '忘记',
-    hard: '困难',
-    good: '良好',
-    easy: '轻松'
-  };
-  return labels[status];
+export function getStatusLabelKey(status: CardStatus): 'forgot' | 'hard' | 'good' | 'easy' {
+  return status;
 }

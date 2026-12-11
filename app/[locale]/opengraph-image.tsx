@@ -1,12 +1,28 @@
 import { ImageResponse } from "next/og";
+import { getTranslations } from "next-intl/server";
+
+import { routing } from "@/i18n/routing";
+import { isLocale } from "@/utils/i18n/config";
 
 export const runtime = "edge";
 
-export const alt = "EBB Memo - 基于艾宾浩斯遗忘曲线的智能记忆卡片工具";
+export const alt = "EBB Memo - Ebbinghaus memory cards";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OgImage() {
+export default async function OgImage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: isLocale(locale) ? locale : routing.defaultLocale,
+    namespace: "og",
+  });
+
+  const tags = [t("tag1"), t("tag2"), t("tag3"), t("tag4")];
+
   return new ImageResponse(
     (
       <div
@@ -57,7 +73,7 @@ export default function OgImage() {
               fontWeight: 500,
             }}
           >
-            艾宾浩斯记忆卡片
+            {t("subtitle")}
           </div>
           {/* 描述 */}
           <div
@@ -69,7 +85,7 @@ export default function OgImage() {
               lineHeight: 1.6,
             }}
           >
-            基于遗忘曲线的科学记忆工具 · 四档评级智能间隔复习
+            {t("description")}
           </div>
           {/* 特性标签 */}
           <div
@@ -79,7 +95,7 @@ export default function OgImage() {
               marginTop: "36px",
             }}
           >
-            {["科学记忆", "智能复习", "进度追踪", "免费使用"].map((tag) => (
+            {tags.map((tag) => (
               <div
                 key={tag}
                 style={{
@@ -101,4 +117,3 @@ export default function OgImage() {
     { ...size }
   );
 }
-

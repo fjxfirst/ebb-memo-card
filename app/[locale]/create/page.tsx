@@ -1,18 +1,20 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
 import { PlusCircle, BookOpen, AlertCircle } from 'lucide-react';
 import Layout from '@/components/Layout';
 import Loading from '@/components/Loading';
 import Toast, { ToastMessage } from '@/components/Toast';
 import { useCards } from '@/hooks/useCards';
 import { resetSessionState } from '@/utils/storage';
+import { useTranslations } from 'next-intl';
+import { Link, useRouter } from '@/i18n/navigation';
 
 const MAX_CARDS = 20;
 
 export default function CreatePage() {
   const router = useRouter();
+  const t = useTranslations();
   const { createCard, getCardsCount, canCreateCard, maxCapacity, isLoaded } = useCards();
   const [front, setFront] = useState('');
   const [back, setBack] = useState('');
@@ -29,16 +31,16 @@ export default function CreatePage() {
 
   function handleCreateCard(): boolean {
     if (!front.trim() || !back.trim()) {
-      showMsg('error', '请填写正面和背面内容');
+      showMsg('error', t('create.errorEmpty'));
       return false;
     }
     if (!canCreateCard()) {
-      showMsg('error', `卡组容量已达上限（${maxCapacity}张），请先删除一些卡片`);
+      showMsg('error', t('create.errorFull', { max: maxCapacity }));
       return false;
     }
     const card = createCard(front.trim(), back.trim());
     if (!card) {
-      showMsg('error', `保存失败：当前最多支持 ${maxCapacity} 张卡片。`);
+      showMsg('error', t('create.errorSaveFailed', { max: maxCapacity }));
       return false;
     }
     return true;
@@ -48,7 +50,7 @@ export default function CreatePage() {
     if (handleCreateCard()) {
       setFront('');
       setBack('');
-      showMsg('success', '卡片已保存！');
+      showMsg('success', t('create.successSaved'));
     }
   }
 
@@ -71,16 +73,16 @@ export default function CreatePage() {
     <Layout>
       <div className="max-w-2xl mx-auto space-y-4">
         <div>
-          <h1 className="text-gray-900 text-xl font-medium">新建记忆卡片</h1>
-          <p className="text-gray-500 text-sm mt-1">正面写问题或提示，背面写答案或详解</p>
+          <h1 className="text-gray-900 text-xl font-medium">{t('create.title')}</h1>
+          <p className="text-gray-500 text-sm mt-1">{t('create.subtitle')}</p>
         </div>
 
         {/* Capacity bar */}
         <div className="bg-white rounded-md p-4 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-500">卡组容量</span>
+            <span className="text-sm text-gray-500">{t('create.capacity')}</span>
             <span className={`text-sm font-medium ${isFull ? 'text-red-500' : 'text-gray-700'}`}>
-              已使用：{usedCount}/{MAX_CARDS}
+              {t('create.capacityUsed', { used: usedCount, max: MAX_CARDS })}
             </span>
           </div>
           {/* 例外：进度条使用 rounded-full 实现药丸形状 */}
@@ -93,7 +95,7 @@ export default function CreatePage() {
           {isFull && (
             <p className="text-red-500 text-sm mt-2 flex items-center gap-1">
               <AlertCircle className="w-4 h-4" />
-              卡组已满，请先在"我的"页面删除一些卡片
+              {t('create.capacityFull')}
             </p>
           )}
         </div>
@@ -105,11 +107,11 @@ export default function CreatePage() {
         <div className="space-y-3">
           <div className="bg-white rounded-md p-3 border border-gray-100 shadow-sm text-[0px]">
             <label className="block text-gray-700 mb-1 text-sm font-medium">
-              正面（问题 / 提示）
+              {t('create.frontLabel')}
             </label>
             <textarea
               className="w-full min-h-[120px] p-3 bg-gray-50 rounded-md border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-base text-gray-800 placeholder:text-gray-400"
-              placeholder="例如：什么是艾宾浩斯遗忘曲线？"
+              placeholder={t('create.frontPlaceholder')}
               value={front}
               onChange={(e) => setFront(e.target.value)}
               disabled={isFull}
@@ -118,11 +120,11 @@ export default function CreatePage() {
 
           <div className="bg-white rounded-md p-3 border border-gray-100 shadow-sm text-[0px]">
             <label className="block text-gray-700 mb-1 text-sm font-medium">
-              背面（答案 / 详解）
+              {t('create.backLabel')}
             </label>
             <textarea
               className="w-full min-h-[120px] p-3 bg-gray-50 rounded-md border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent resize-none text-base text-gray-800 placeholder:text-gray-400"
-              placeholder="例如：描述记忆随时间流逝而减退的规律，由德国心理学家赫尔曼·艾宾浩斯提出。"
+              placeholder={t('create.backPlaceholder')}
               value={back}
               onChange={(e) => setBack(e.target.value)}
               disabled={isFull}
@@ -138,7 +140,7 @@ export default function CreatePage() {
             className="flex-1 flex items-center justify-center gap-2 bg-white text-indigo-600 border border-indigo-200 px-6 py-3 rounded-md hover:bg-indigo-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <PlusCircle className="w-5 h-5" />
-            保存并继续创建
+            {t('create.saveAndContinue')}
           </button>
           <button
             onClick={handleStudy}
@@ -146,13 +148,13 @@ export default function CreatePage() {
             className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <BookOpen className="w-5 h-5" />
-            保存并开始学习
+            {t('create.saveAndStudy')}
           </button>
         </div>
 
         {/* Tip */}
         <p className="text-center text-gray-400 text-sm">
-          创建后可在「我的」页面管理所有卡片
+          {t('create.tip')}
         </p>
       </div>
     </Layout>

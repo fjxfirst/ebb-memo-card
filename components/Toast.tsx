@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { CheckCircle, AlertCircle, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
 
 export interface ToastMessage {
     type: 'success' | 'error';
@@ -15,6 +17,7 @@ interface ToastProps {
 }
 
 export default function Toast({ message, onClose, duration = 3000 }: ToastProps) {
+    const t = useTranslations();
     const [isVisible, setIsVisible] = useState(false);
     const [isLeaving, setIsLeaving] = useState(false);
 
@@ -67,7 +70,7 @@ export default function Toast({ message, onClose, duration = 3000 }: ToastProps)
                 <button
                     onClick={handleClose}
                     className="ml-2 p-1 hover:bg-gray-100 rounded-md transition-colors"
-                    aria-label="关闭"
+                    aria-label={t('common.close')}
                 >
                     <X className="w-3 h-3 text-gray-400" />
                 </button>

@@ -8,6 +8,14 @@ import { generateUUID } from '@/utils/uuid';
 import { StorageKeys } from '@/utils/storage';
 import { isDueForReview } from '@/utils/ebbinghaus';
 
+/**
+ * 默认用户名称
+ *
+ * 该值会随初始数据写入本地存储，界面展示时按当前语言做一次转换，
+ * 因此需要导出常量供展示层判断是否为默认名称。
+ */
+export const DEFAULT_USER_NAME = '游客';
+
 const DEFAULT_CARD_GROUP: CardGroup = {
   id: generateUUID(),
   name: '我的卡组',
@@ -18,7 +26,7 @@ const DEFAULT_CARD_GROUP: CardGroup = {
 
 const DEFAULT_USER: User = {
   id: generateUUID(),
-  name: '游客',
+  name: DEFAULT_USER_NAME,
   cardGroupId: DEFAULT_CARD_GROUP.id,
 };
 
