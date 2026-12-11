@@ -1,19 +1,24 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { Home, PlusCircle, User, BookOpen } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
-const navItems = [
-    { path: '/', label: '首页', icon: Home },
-    { path: '/create', label: '创建', icon: PlusCircle },
-    { path: '/study', label: '学习', icon: BookOpen },
-    { path: '/profile', label: '我的', icon: User },
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { Link, usePathname } from '@/i18n/navigation';
+
+type NavIcon = React.ComponentType<{ className?: string }>;
+
+const navItems: { path: string; labelKey: string; icon: NavIcon }[] = [
+    { path: '/', labelKey: 'home', icon: Home },
+    { path: '/create', labelKey: 'create', icon: PlusCircle },
+    { path: '/study', labelKey: 'study', icon: BookOpen },
+    { path: '/profile', labelKey: 'profile', icon: User },
 ];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
+    const t = useTranslations('nav');
 
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -24,8 +29,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         <Image src="/logo.svg" alt="EBB Memo" width={28} height={28} />
                         <span className="text-lg text-indigo-600 font-semibold">EBB Memo</span>
                     </Link>
-                    <nav aria-label="主导航" className="flex items-center gap-1">
-                        {navItems.map(({ path, label, icon: Icon }) => {
+                    <nav aria-label={t('mainLabel')} className="flex items-center gap-1">
+                        {navItems.map(({ path, labelKey, icon: Icon }) => {
                             const active = pathname === path;
                             return (
                                 <Link
@@ -37,21 +42,23 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                                         }`}
                                 >
                                     <Icon className="w-4 h-4" />
-                                    <span>{label}</span>
+                                    <span>{t(labelKey)}</span>
                                 </Link>
                             );
                         })}
+                        <LanguageSwitcher />
                     </nav>
                 </div>
             </header>
 
             {/* Mobile header */}
             <header className="flex md:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-                <div className="w-full px-4 flex items-center h-14">
+                <div className="w-full px-4 flex items-center justify-between h-14">
                     <Link href="/" className="flex items-center gap-2 text-indigo-600">
                         <Image src="/logo.svg" alt="EBB Memo" width={24} height={24} />
                         <span className="text-base text-indigo-600 font-semibold">EBB Memo</span>
                     </Link>
+                    <LanguageSwitcher className="px-2" />
                 </div>
             </header>
 
@@ -63,8 +70,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </main>
 
             {/* Mobile bottom nav */}
-            <nav aria-label="移动端导航" className="flex md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200">
-                {navItems.map(({ path, label, icon: Icon }) => {
+            <nav aria-label={t('mobileLabel')} className="flex md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200">
+                {navItems.map(({ path, labelKey, icon: Icon }) => {
                     const active = pathname === path;
                     return (
                         <Link
@@ -74,7 +81,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                                 }`}
                         >
                             <Icon className="w-5 h-5" />
-                            <span className="text-xs">{label}</span>
+                            <span className="text-xs">{t(labelKey)}</span>
                         </Link>
                     );
                 })}

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 const securityHeaders = [
   {
@@ -21,6 +22,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ['192.168.31.1', '192.168.3.44'],
+  experimental: {
+    // 根布局位于动态段 app/[locale]/layout.tsx 下，需启用全局 404 页面
+    globalNotFound: true,
+  },
   async headers() {
     return [
       {
@@ -41,4 +46,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// 注入 next-intl 插件，使 i18n/request.ts 的请求级配置在构建期生效
+const withNextIntl = createNextIntlPlugin();
+
+export default withNextIntl(nextConfig);

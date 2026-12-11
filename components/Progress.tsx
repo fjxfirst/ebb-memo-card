@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface ProgressProps {
   total: number;
@@ -8,6 +9,7 @@ interface ProgressProps {
 }
 
 export default function Progress({ total, easyCount }: ProgressProps) {
+  const t = useTranslations();
   const [barWidth, setBarWidth] = useState(0);
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -15,8 +17,8 @@ export default function Progress({ total, easyCount }: ProgressProps) {
   const pending = Math.max(total - mastered, 0);
   const masteredRatio = total > 0 ? mastered / total : 0;
 
-  const masteredLabel = useMemo(() => `已掌握 ${mastered}`, [mastered]);
-  const pendingLabel = useMemo(() => `待学习 ${pending}`, [pending]);
+  const masteredLabel = useMemo(() => t('progress.mastered', { count: mastered }), [t, mastered]);
+  const pendingLabel = useMemo(() => t('progress.pending', { count: pending }), [t, pending]);
 
   useEffect(() => {
     if (!barRef.current) return;
@@ -41,7 +43,7 @@ export default function Progress({ total, easyCount }: ProgressProps) {
       <div
         ref={barRef}
         className="w-full bg-blue-100 dark:bg-blue-950 rounded-full h-8 flex overflow-hidden"
-        aria-label={`学习进度：已掌握 ${mastered}，待学习 ${pending}`}
+        aria-label={t('progress.ariaLabel', { mastered, pending })}
       >
         <div
           className="bg-blue-600 text-white text-xs sm:text-sm font-medium flex items-center justify-center transition-[width] duration-300"

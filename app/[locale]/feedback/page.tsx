@@ -2,16 +2,18 @@
 
 import { useEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { init } from '@waline/client';
 import '@waline/client/style';
 import Layout from '@/components/Layout';
+import { useTranslations } from 'next-intl';
+import { Link, useRouter } from '@/i18n/navigation';
 
 const WALINE_SERVER_URL =
   process.env.NEXT_PUBLIC_WALINE_SERVER_URL || 'https://ebb-comment.vercel.app';
 
 export default function FeedbackPage() {
   const router = useRouter();
+  const t = useTranslations();
   const walineRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -20,12 +22,15 @@ export default function FeedbackPage() {
     const instance = init({
       el: walineRef.current,
       serverURL: WALINE_SERVER_URL,
+      locale: {
+        placeholder: t('feedback.commentPlaceholder'),
+      },
     });
 
     return () => {
       instance?.destroy();
     };
-  }, []);
+  }, [t]);
 
   return (
     <Layout>
@@ -35,11 +40,11 @@ export default function FeedbackPage() {
           <button
             onClick={() => router.back()}
             className="p-2 rounded-md hover:bg-gray-100 transition-colors cursor-pointer"
-            aria-label="返回"
+            aria-label={t('common.back')}
           >
             <ArrowLeft className="w-5 h-5 text-gray-600" />
           </button>
-          <h1 className="text-lg font-semibold text-gray-900">意见反馈</h1>
+          <h1 className="text-lg font-semibold text-gray-900">{t('feedback.title')}</h1>
         </div>
 
         {/* Waline 评论区容器 */}

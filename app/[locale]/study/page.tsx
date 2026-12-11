@@ -1,35 +1,37 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { RotateCcw, Home, PlusCircle, Trophy, ArrowRight } from 'lucide-react';
 import Layout from '@/components/Layout';
 import Loading from '@/components/Loading';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import StudyCardActions from '@/components/StudyCardActions';
 import { useStudy } from '@/hooks/useStudy';
+import type { TranslationKey } from '@/utils/i18n/types';
 import { CardStatus } from '@/types';
+import { useTranslations } from 'next-intl';
+import { Link, useRouter } from '@/i18n/navigation';
 
 type Rating = 'forgot' | 'hard' | 'good' | 'easy';
 
 const RATING_CONFIG: {
-  label: string;
+  labelKey: TranslationKey;
+  daysKey: TranslationKey;
   value: Rating;
   status: CardStatus;
-  days: string;
   bg: string;
   hover: string;
   text: string;
 }[] = [
-    { label: '忘记', value: 'forgot', status: 'forgot', days: '1天后', bg: 'bg-red-500', hover: 'hover:bg-red-600', text: 'text-white' },
-    { label: '困难', value: 'hard', status: 'hard', days: '3天后', bg: 'bg-orange-400', hover: 'hover:bg-orange-500', text: 'text-white' },
-    { label: '良好', value: 'good', status: 'good', days: '7天后', bg: 'bg-blue-500', hover: 'hover:bg-blue-600', text: 'text-white' },
-    { label: '轻松', value: 'easy', status: 'easy', days: '14天后', bg: 'bg-green-500', hover: 'hover:bg-green-600', text: 'text-white' },
+    { labelKey: 'study.ratingForgot', daysKey: 'study.daysForgot', value: 'forgot', status: 'forgot', bg: 'bg-red-500', hover: 'hover:bg-red-600', text: 'text-white' },
+    { labelKey: 'study.ratingHard', daysKey: 'study.daysHard', value: 'hard', status: 'hard', bg: 'bg-orange-400', hover: 'hover:bg-orange-500', text: 'text-white' },
+    { labelKey: 'study.ratingGood', daysKey: 'study.daysGood', value: 'good', status: 'good', bg: 'bg-blue-500', hover: 'hover:bg-blue-600', text: 'text-white' },
+    { labelKey: 'study.ratingEasy', daysKey: 'study.daysEasy', value: 'easy', status: 'easy', bg: 'bg-green-500', hover: 'hover:bg-green-600', text: 'text-white' },
   ];
 
 export default function StudyPage() {
   const router = useRouter();
+  const t = useTranslations();
   const { getCurrentCard, startSession, handleRate, endSession, getProgress, isStudying, isLoaded, isSessionComplete, getDueCardIds, sessionState, removeCardFromActiveSession, cards, deleteCard, restartCompletedSession } = useStudy();
   const cardsLoaded = isLoaded;
   const [isFlipped, setIsFlipped] = useState(false);
@@ -143,14 +145,14 @@ export default function StudyPage() {
           <div className="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center">
             <PlusCircle className="w-10 h-10 text-indigo-400" />
           </div>
-          <h2 className="text-gray-800 text-lg font-medium">暂无待学习卡片</h2>
-          <p className="text-gray-500">创建一些卡片，开始你的学习之旅吧！</p>
+          <h2 className="text-gray-800 text-lg font-medium">{t('study.emptyTitle')}</h2>
+          <p className="text-gray-500">{t('study.emptyDesc')}</p>
           <Link
-            href="/create"
+            href={'/create'}
             className="inline-flex items-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors"
           >
             <PlusCircle className="w-5 h-5" />
-            创建卡片
+            {t('study.createCard')}
           </Link>
         </div>
       </Layout>
@@ -166,10 +168,10 @@ export default function StudyPage() {
             <Trophy className="w-12 h-12 text-green-500" />
           </div>
           <div>
-            <h2 className="text-gray-800 mb-2 text-lg font-medium">本次学习完成！</h2>
+            <h2 className="text-gray-800 mb-2 text-lg font-medium">{t('study.completeTitle')}</h2>
             {
               progress.easyCount === progress.total && progress.easyCount > 0
-              && <p className="text-gray-500">太棒了！本次学习的所有卡片都已掌握。</p>
+              && <p className="text-gray-500">{t('study.completeDesc')}</p>
             }
           </div>
           <div className="bg-white rounded-md p-5 border border-gray-100 shadow-sm w-full max-w-sm">
@@ -178,24 +180,24 @@ export default function StudyPage() {
                 <div className="text-2xl text-indigo-600 font-bold">
                   {progress.easyCount}
                 </div>
-                <div className="text-xs text-gray-400 mt-1">本次已掌握</div>
+                <div className="text-xs text-gray-400 mt-1">{t('study.masteredThisSession')}</div>
               </div>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
             <Link
-              href="/"
+              href={'/'}
               className="flex-1 flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-600 px-5 py-3 rounded-md hover:bg-gray-50 transition-colors"
             >
               <Home className="w-4 h-4" />
-              返回首页
+              {t('study.backHome')}
             </Link>
             <button
               onClick={handleRestart}
               className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-5 py-3 rounded-md hover:bg-indigo-700 transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
-              再学一次
+              {t('study.studyAgain')}
             </button>
           </div>
         </div>
@@ -260,7 +262,7 @@ export default function StudyPage() {
               }}
               className="absolute inset-0 bg-white rounded-md border border-gray-100 shadow-sm p-4 sm:p-6 flex flex-col"
             >
-              <div className="text-xs text-indigo-400 mb-3 uppercase tracking-wider text-center flex-shrink-0">正面 · 问题</div>
+              <div className="text-xs text-indigo-400 mb-3 uppercase tracking-wider text-center flex-shrink-0">{t('study.frontLabel')}</div>
               <div className="flex-1 overflow-y-auto w-full flex flex-col justify-center min-h-0">
                 <p className="text-gray-900 text-center whitespace-pre-wrap m-auto w-full text-lg leading-relaxed break-words">
                   {currentCard.front}
@@ -277,7 +279,7 @@ export default function StudyPage() {
               }}
               className="absolute inset-0 bg-indigo-50 rounded-md border border-indigo-100 shadow-sm p-4 sm:p-6 flex flex-col"
             >
-              <div className="text-xs text-indigo-400 mb-3 uppercase tracking-wider text-center flex-shrink-0">背面 · 答案</div>
+              <div className="text-xs text-indigo-400 mb-3 uppercase tracking-wider text-center flex-shrink-0">{t('study.backLabel')}</div>
               <div className="flex-1 overflow-y-auto w-full min-h-0">
                 <p className="text-gray-900 whitespace-pre-wrap w-full text-lg leading-relaxed break-words">
                   {currentCard.back}
@@ -295,21 +297,21 @@ export default function StudyPage() {
               className="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white py-3 rounded-md hover:bg-indigo-700 transition-colors"
             >
               <ArrowRight className="w-5 h-5" />
-              显示答案
+              {t('study.showAnswer')}
             </button>
           ) : (
             <div className="space-y-2">
-              <p className="text-center text-xs text-gray-500">根据你的记忆效果评级</p>
+              <p className="text-center text-xs text-gray-500">{t('study.rateHint')}</p>
               <div className="grid grid-cols-4 gap-2">
-                {RATING_CONFIG.map(({ label, status, days, bg, hover, text }) => (
+                {RATING_CONFIG.map(({ labelKey, daysKey, status, bg, hover, text }) => (
                   <button
-                    key={label}
+                    key={labelKey}
                     onClick={() => onRate(status)}
                     disabled={animating}
                     className={`flex flex-col items-center gap-0.5 py-2.5 px-2 rounded-md ${bg} ${hover} ${text} transition-colors disabled:opacity-50`}
                   >
-                    <span className="font-semibold">{label}</span>
-                    <span className="text-xs opacity-80">{days}</span>
+                    <span className="font-semibold">{t(labelKey)}</span>
+                    <span className="text-xs opacity-80">{t(daysKey)}</span>
                   </button>
                 ))}
               </div>

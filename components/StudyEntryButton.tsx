@@ -4,6 +4,7 @@ import { ReactNode, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Modal from '@/components/Modal';
 import { useCards } from '@/hooks/useCards';
+import { useTranslations } from 'next-intl';
 
 type StudyEntryButtonProps = {
   className: string;
@@ -13,6 +14,7 @@ type StudyEntryButtonProps = {
 export default function StudyEntryButton({ className, children }: StudyEntryButtonProps) {
   const router = useRouter();
   const { cards, isLoaded } = useCards();
+  const t = useTranslations();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleStudyEntry = () => {
@@ -47,7 +49,7 @@ export default function StudyEntryButton({ className, children }: StudyEntryButt
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="还没有卡片"
+        title={t('entry.title')}
         footer={(
           <>
             <button
@@ -55,19 +57,19 @@ export default function StudyEntryButton({ className, children }: StudyEntryButt
               onClick={() => setIsModalOpen(false)}
               className="w-full sm:w-auto px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800"
             >
-              取消
+              {t('common.cancel')}
             </button>
             <button
               type="button"
               onClick={handleGoCreate}
               className="w-full sm:w-auto px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
             >
-              去创建卡片
+              {t('entry.goCreate')}
             </button>
           </>
         )}
       >
-        你还没有卡片，请先创建卡片后再开始学习。
+        {t('entry.message')}
       </Modal>
     </>
   );

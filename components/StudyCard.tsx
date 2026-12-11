@@ -1,6 +1,7 @@
 'use client';
 
 import { Card } from '@/types';
+import { useTranslations } from 'next-intl';
 
 interface StudyCardProps {
   card: Card;
@@ -9,6 +10,8 @@ interface StudyCardProps {
 }
 
 export default function StudyCard({ card, isFlipped, onFlip }: StudyCardProps) {
+  const t = useTranslations();
+
   return (
     <div className="w-full max-w-lg mx-auto px-1 sm:px-0">
       <div
@@ -26,7 +29,7 @@ export default function StudyCard({ card, isFlipped, onFlip }: StudyCardProps) {
             WebkitBackfaceVisibility: 'hidden',
           }}
         >
-          <p className="text-gray-400 text-xs sm:text-sm mb-3 sm:mb-4">点击查看答案</p>
+          <p className="text-gray-400 text-xs sm:text-sm mb-3 sm:mb-4">{t('studyCard.tapToAnswer')}</p>
           <p className="text-lg sm:text-xl text-gray-900 dark:text-white text-center font-medium break-words">
             {card.front}
           </p>
@@ -40,7 +43,7 @@ export default function StudyCard({ card, isFlipped, onFlip }: StudyCardProps) {
             WebkitBackfaceVisibility: 'hidden',
           }}
         >
-          <p className="text-blue-600 dark:text-blue-300 text-xs sm:text-sm mb-3 sm:mb-4">答案</p>
+          <p className="text-blue-600 dark:text-blue-300 text-xs sm:text-sm mb-3 sm:mb-4">{t('studyCard.answer')}</p>
           <p className="text-base sm:text-lg text-gray-900 dark:text-white text-center break-words">
             {card.back}
           </p>
@@ -48,7 +51,7 @@ export default function StudyCard({ card, isFlipped, onFlip }: StudyCardProps) {
       </div>
 
       <p className="text-center text-gray-400 text-xs sm:text-sm mt-3 sm:mt-4">
-        {isFlipped ? '根据记忆情况选择评级' : '点击卡片显示答案'}
+        {isFlipped ? t('studyCard.rateHint') : t('studyCard.tapHint')}
       </p>
     </div>
   );
