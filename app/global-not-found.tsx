@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import "./globals.css";
 import { routing } from "@/i18n/routing";
-import { getHtmlLang, type Locale } from "@/utils/i18n/config";
+import { getHtmlLang, isLocale, type Locale } from "@/utils/i18n/config";
 import { LOCALE_HEADER, detectLocale } from "@/utils/i18n/detect";
 
 /**
@@ -17,17 +17,19 @@ async function resolveLocale(): Promise<Locale> {
     const headerList = await headers();
     const headerLocale = headerList.get(LOCALE_HEADER);
 
-    if (headerLocale && (routing.locales as readonly string[]).includes(headerLocale)) {
-      return headerLocale as Locale;
+    if (isLocale(headerLocale)) {
+      return headerLocale;
     }
 
-    return detectLocale(
+    const detected = detectLocale(
       headerList.get("accept-language"),
       routing.locales,
       routing.defaultLocale
-    ) as Locale;
+    );
+
+    return isLocale(detected) ? detected : routing.defaultLocale;
   } catch {
-    return routing.defaultLocale as Locale;
+    return routing.defaultLocale;
   }
 }
 

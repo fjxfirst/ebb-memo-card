@@ -15,7 +15,7 @@ export async function generateMetadata({
     notFound();
   }
 
-  // ?????? next-intl ??????
+  // 静态渲染下让 next-intl 复用当前语言
   setRequestLocale(locale);
 
   const t = await getTranslations("profile");

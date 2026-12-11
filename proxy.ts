@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { routing } from './i18n/routing';
 import { LOCALE_HEADER, detectLocale } from './utils/i18n/detect';
+import { isLocale } from './utils/i18n/config';
 
 /** 语言 Cookie 名称（与 next-intl 的 localeCookie 配置保持一致） */
 const LOCALE_COOKIE = 'ebb-locale';
@@ -14,7 +15,7 @@ const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
  */
 function getLocalePrefix(pathname: string): string | null {
   const segment = pathname.split('/')[1];
-  return (routing.locales as readonly string[]).includes(segment) ? segment : null;
+  return isLocale(segment) ? segment : null;
 }
 
 /**
@@ -25,7 +26,7 @@ function getLocalePrefix(pathname: string): string | null {
 function resolveLocale(request: NextRequest): { locale: string; fromCookie: boolean } {
   const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
 
-  if (cookieLocale && (routing.locales as readonly string[]).includes(cookieLocale)) {
+  if (isLocale(cookieLocale)) {
     return { locale: cookieLocale, fromCookie: true };
   }
 

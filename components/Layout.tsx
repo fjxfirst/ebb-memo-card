@@ -2,14 +2,19 @@
 
 import Image from 'next/image';
 import { Home, PlusCircle, User, BookOpen } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, type NestedKeyOf } from 'next-intl';
+
+import messages from '@/messages/en.json';
 
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { Link, usePathname } from '@/i18n/navigation';
 
 type NavIcon = React.ComponentType<{ className?: string }>;
 
-const navItems: { path: string; labelKey: string; icon: NavIcon }[] = [
+/** 导航文案键，受 next-intl 类型增强约束（拼错会在编译期报错） */
+type NavLabelKey = NestedKeyOf<typeof messages.nav>;
+
+const navItems: { path: string; labelKey: NavLabelKey; icon: NavIcon }[] = [
     { path: '/', labelKey: 'home', icon: Home },
     { path: '/create', labelKey: 'create', icon: PlusCircle },
     { path: '/study', labelKey: 'study', icon: BookOpen },

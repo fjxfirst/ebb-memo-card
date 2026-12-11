@@ -7,7 +7,6 @@ import Loading from '@/components/Loading';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import StudyCardActions from '@/components/StudyCardActions';
 import { useStudy } from '@/hooks/useStudy';
-import type { TranslationKey } from '@/utils/i18n/types';
 import { CardStatus } from '@/types';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -15,8 +14,8 @@ import { Link, useRouter } from '@/i18n/navigation';
 type Rating = 'forgot' | 'hard' | 'good' | 'easy';
 
 const RATING_CONFIG: {
-  labelKey: TranslationKey;
-  daysKey: TranslationKey;
+  labelKey: 'study.ratingForgot' | 'study.ratingHard' | 'study.ratingGood' | 'study.ratingEasy';
+  daysKey: 'study.daysForgot' | 'study.daysHard' | 'study.daysGood' | 'study.daysEasy';
   value: Rating;
   status: CardStatus;
   bg: string;

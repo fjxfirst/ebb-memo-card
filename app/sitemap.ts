@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { LOCALES, getHtmlLang } from "@/utils/i18n/config";
 import { SITE_URL } from "@/utils/i18n/seo";
 
-/** ??? sitemap ???????? / ?????????????? */
+/** 收录进 sitemap 的页面（卡片管理 / 编辑页为本地数据页，不收录） */
 const INDEXABLE_ROUTES: {
   path: string;
   changeFrequency: "daily" | "weekly" | "monthly";
@@ -20,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
   return INDEXABLE_ROUTES.flatMap(({ path, changeFrequency, priority }) => {
-    // ???????????? hreflang ????
+    // 每个页面的各语言版本通过 hreflang 互相指引
     const languages: Record<string, string> = {};
 
     for (const locale of LOCALES) {

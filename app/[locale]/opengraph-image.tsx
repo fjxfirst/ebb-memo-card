@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 
 import { routing } from "@/i18n/routing";
+import { isLocale } from "@/utils/i18n/config";
 
 export const runtime = "edge";
 
@@ -16,9 +17,7 @@ export default async function OgImage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({
-    locale: (routing.locales as readonly string[]).includes(locale)
-      ? locale
-      : routing.defaultLocale,
+    locale: isLocale(locale) ? locale : routing.defaultLocale,
     namespace: "og",
   });
 
@@ -38,7 +37,7 @@ export default async function OgImage({
           fontFamily: "system-ui, sans-serif",
         }}
       >
-        {/* ???? */}
+        {/* 卡片容器 */}
         <div
           style={{
             display: "flex",
@@ -51,7 +50,7 @@ export default async function OgImage({
             boxShadow: "0 25px 60px rgba(0,0,0,0.15)",
           }}
         >
-          {/* ?? */}
+          {/* 标题 */}
           <div
             style={{
               fontSize: "72px",
@@ -63,9 +62,9 @@ export default async function OgImage({
               gap: "16px",
             }}
           >
-            ?? EBB Memo
+            📚 EBB Memo
           </div>
-          {/* ??? */}
+          {/* 副标题 */}
           <div
             style={{
               fontSize: "32px",
@@ -76,7 +75,7 @@ export default async function OgImage({
           >
             {t("subtitle")}
           </div>
-          {/* ?? */}
+          {/* 描述 */}
           <div
             style={{
               fontSize: "22px",
@@ -88,7 +87,7 @@ export default async function OgImage({
           >
             {t("description")}
           </div>
-          {/* ???? */}
+          {/* 特性标签 */}
           <div
             style={{
               display: "flex",

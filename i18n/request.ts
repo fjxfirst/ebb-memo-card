@@ -1,6 +1,7 @@
 import { getRequestConfig } from 'next-intl/server';
 
 import { routing } from './routing';
+import { isLocale } from '../utils/i18n/config';
 
 /**
  * 请求级国际化配置
@@ -14,10 +15,7 @@ import { routing } from './routing';
  */
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
-  const locale =
-    requested && (routing.locales as readonly string[]).includes(requested)
-      ? requested
-      : routing.defaultLocale;
+  const locale = isLocale(requested) ? requested : routing.defaultLocale;
 
   return {
     locale,
